@@ -1,0 +1,43 @@
+name: Daily Market & Macro Intelligence
+
+on:
+  schedule:
+    # Runs EVERY day (Mon-Sun, including weekends) at 07:30 AM BRT (10:30 UTC)
+    - cron: '30 10 * * *'
+  workflow_dispatch:
+    # Allows 1-tap manual run anytime from browser or GitHub mobile app
+
+permissions:
+  contents: write
+
+jobs:
+  run-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Market Intelligence Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          PAGES_URL: ${{ secrets.PAGES_URL }}
+        run: python market_brief.py
+
+      - name: Publish updated Mobile HTML & Excel Tracker
+        run: |
+          git config user.name "Market Intelligence Bot"
+          git config user.email "actions@github.com"
+          git add docs/ output/ data/history.json
+          git diff --staged --quiet || git commit -m "chore: daily market brief $(date -u +'%Y-%m-%d')"
+          git push
