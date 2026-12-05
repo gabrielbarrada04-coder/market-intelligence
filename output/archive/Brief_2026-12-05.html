@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Market Brief">
+<meta name="theme-color" content="#0f2540">
+<title>Market & Macro Intelligence — 2026-12-05</title>
+<style>
+  :root {
+    --navy: #0f2540; --blue: #2563eb; --bg: #f4f6f9; --card: #ffffff;
+    --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+    --green: #15803d; --green-bg: #dcfce7; --red: #b91c1c; --red-bg: #fee2e2;
+    --amber: #b45309; --amber-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .container { max-width: 1080px; margin: 24px auto; padding: 0 20px 48px; }
+  .header { background: linear-gradient(135deg, #0f2540, #1e3a5f); color: #fff; padding: 26px 30px; border-radius: 14px; box-shadow: 0 6px 20px rgba(15,37,64,0.15); }
+  .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .header h1 { margin: 0; font-size: 22px; letter-spacing: -0.3px; }
+  .mode-pill { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.28); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .header-sub { margin: 8px 0 0; font-size: 13px; color: #cbd5e1; }
+  .funnel-bar { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.15); font-size: 12.5px; color: #e2e8f0; }
+  .funnel-chip { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 6px; }
+  .funnel-chip strong { color: #7dd3fc; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; margin: 18px 0; }
+  .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(15,37,64,0.05); display: flex; flex-direction: column; }
+  .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .kpi-name { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; }
+  .kpi-val { font-size: 22px; font-weight: 700; color: var(--navy); margin: 4px 0 2px; }
+  .kpi-sub { font-size: 11.5px; font-weight: 600; margin-bottom: 6px; }
+  .pos { color: var(--green); } .neg { color: var(--red); } .neutral { color: var(--muted); }
+  .badge-anom { background: var(--red-bg); color: var(--red); font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+  .spark-wrap { margin-top: auto; padding-top: 4px; }
+  .spark-svg { width: 100%; height: 58px; display: block; overflow: visible; }
+  .spark-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .macro-tag { margin-top: auto; padding: 8px 10px; background: #f8fafc; border-radius: 8px; font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; }
+
+  .brief-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-bottom: 22px; }
+  @media (max-width: 780px) { .brief-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .panel h2 { margin: 0 0 10px; font-size: 15px; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; }
+  .pricing-panel { background: #f0fdf4; border-color: #bbf7d0; }
+  .pricing-panel h2 { color: #166534; }
+
+  .section-title { font-size: 16px; font-weight: 700; color: var(--navy); margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .story-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--navy); border-radius: 12px; padding: 14px; margin-bottom: 14px; display: flex; gap: 16px; align-items: stretch; box-shadow: 0 2px 6px rgba(15,37,64,0.04); }
+  .story-thumb-link { flex: 0 0 210px; display: block; border-radius: 8px; overflow: hidden; background: #0f2540; text-decoration: none; }
+  .story-thumb { width: 100%; height: 100%; min-height: 132px; max-height: 165px; object-fit: cover; display: block; }
+  .thumb-fallback { width: 100%; height: 100%; min-height: 132px; background: linear-gradient(135deg, #0f2540, #2563eb); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; }
+  .story-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  @media (max-width: 680px) {
+    .story-card { flex-direction: column; padding: 12px; gap: 12px; }
+    .story-thumb-link { flex: none; width: 100%; }
+    .story-thumb, .thumb-fallback { height: 180px; max-height: 180px; }
+  }
+  .story-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; font-size: 11px; }
+  .pill-cat { background: #eff6ff; color: #1d4ed8; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill-cat.sm { font-size: 10.5px; padding: 1px 6px; }
+  .pill-src { background: #f1f5f9; color: #475569; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .pill-score { margin-left: auto; background: #0f2540; color: #fff; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill-sent { font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill-sent.bullish { background: var(--green-bg); color: var(--green); }
+  .pill-sent.bearish { background: var(--red-bg); color: var(--red); }
+  .pill-sent.neutral { background: #f1f5f9; color: #475569; }
+  .story-title { display: block; font-size: 16px; font-weight: 700; color: var(--navy); text-decoration: none; margin-bottom: 6px; }
+  .story-title:hover { color: var(--blue); text-decoration: underline; }
+  .story-why { margin: 0 0 12px; font-size: 14px; color: #334155; }
+  .story-actions { display: flex; align-items: center; justify-content: flex-start; }
+  .read-btn { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px; text-decoration: none; transition: background 0.15s; }
+  .read-btn:hover { background: #dbeafe; }
+  .mini-link { color: var(--blue); font-size: 11.5px; font-weight: 600; text-decoration: none; margin-left: 4px; }
+  .mini-link:hover { text-decoration: underline; }
+
+  .bottom-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 22px; }
+  @media (max-width: 780px) { .bottom-grid { grid-template-columns: 1fr; } }
+  ul.monitor-list { margin: 0; padding-left: 18px; font-size: 13px; }
+  ul.monitor-list li { margin-bottom: 8px; }
+  ul.monitor-list a { color: var(--navy); text-decoration: none; font-weight: 600; }
+  ul.monitor-list a:hover { text-decoration: underline; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 11px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .footer { text-align: center; margin-top: 28px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <h1>Daily Market &amp; Macro Intelligence</h1>
+      <span class="mode-pill">Weekend Wrap &amp; Week Ahead &bull; 2026-12-05 08:20 BRT</span>
+    </div>
+    <p class="header-sub">Non-business day: displaying Friday market close + weekend macro/global news &nbsp;|&nbsp; Engine: <strong>Gemini (gemini-flash-latest)</strong></p>
+    <div class="funnel-bar">
+      <div class="funnel-chip">Raw Headlines: <strong>135</strong></div>
+      <div class="funnel-chip">After Dedup &amp; Filter: <strong>56</strong></div>
+      <div class="funnel-chip">High-Impact Signals: <strong>15</strong></div>
+      <div class="funnel-chip">Noise Reduction: <strong>88.9%</strong></div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">USD / BRL</span></div>
+              <div class="kpi-val">R$ 5.70</div>
+              <div class="kpi-sub pos">▲ +0.79% 1D &nbsp;&bull;&nbsp; Close 2026-12-04</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_0" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#22c55e" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="54.0" x2="214" y2="54.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,54.0 58.0,46.9 110.0,46.9 162.0,22.2 214.0,8.0 214.0,54" fill="url(#grad_0)"/>
+        <polyline points="6.0,54.0 58.0,46.9 110.0,46.9 162.0,22.2 214.0,8.0" fill="none" stroke="#16a34a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="54.0" r="2.2" fill="#16a34a" opacity="0.75"><title>30/11: 5.57</title></circle><circle cx="58.0" cy="46.9" r="2.2" fill="#16a34a" opacity="0.75"><title>01/12: 5.59</title></circle><circle cx="110.0" cy="46.9" r="2.2" fill="#16a34a" opacity="0.75"><title>02/12: 5.59</title></circle><circle cx="162.0" cy="22.2" r="2.2" fill="#16a34a" opacity="0.75"><title>03/12: 5.66</title></circle><circle cx="214.0" cy="8.0" r="3.4" fill="#16a34a" opacity="1"><title>04/12: 5.70</title></circle>
+        <circle cx="214.0" cy="8.0" r="6" fill="#16a34a" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>30/11</span><span>5D Trend (+2.62%)</span><span>04/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">Ibovespa</span></div>
+              <div class="kpi-val">170,284</div>
+              <div class="kpi-sub neg">▼ -0.25% 1D &nbsp;&bull;&nbsp; Close 2026-12-04</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="8.0" x2="214" y2="8.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,8.0 58.0,29.2 110.0,40.6 162.0,51.6 214.0,54.0 214.0,54" fill="url(#grad_1)"/>
+        <polyline points="6.0,8.0 58.0,29.2 110.0,40.6 162.0,51.6 214.0,54.0" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="8.0" r="2.2" fill="#dc2626" opacity="0.75"><title>30/11: 178,348.00</title></circle><circle cx="58.0" cy="29.2" r="2.2" fill="#dc2626" opacity="0.75"><title>01/12: 174,631.00</title></circle><circle cx="110.0" cy="40.6" r="2.2" fill="#dc2626" opacity="0.75"><title>02/12: 172,625.00</title></circle><circle cx="162.0" cy="51.6" r="2.2" fill="#dc2626" opacity="0.75"><title>03/12: 170,703.00</title></circle><circle cx="214.0" cy="54.0" r="3.4" fill="#dc2626" opacity="1"><title>04/12: 170,284.48</title></circle>
+        <circle cx="214.0" cy="54.0" r="6" fill="#dc2626" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>30/11</span><span>5D Trend (-3.56%)</span><span>04/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">S&amp;P 500</span></div>
+              <div class="kpi-val">7,297</div>
+              <div class="kpi-sub neg">▼ -1.47% 1D &nbsp;&bull;&nbsp; Close 2026-12-04</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="33.9" x2="214" y2="33.9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,33.9 58.0,8.8 110.0,10.0 162.0,8.0 214.0,54.0 214.0,54" fill="url(#grad_2)"/>
+        <polyline points="6.0,33.9 58.0,8.8 110.0,10.0 162.0,8.0 214.0,54.0" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="33.9" r="2.2" fill="#dc2626" opacity="0.75"><title>30/11: 7,344.73</title></circle><circle cx="58.0" cy="8.8" r="2.2" fill="#dc2626" opacity="0.75"><title>01/12: 7,404.20</title></circle><circle cx="110.0" cy="10.0" r="2.2" fill="#dc2626" opacity="0.75"><title>02/12: 7,401.26</title></circle><circle cx="162.0" cy="8.0" r="2.2" fill="#dc2626" opacity="0.75"><title>03/12: 7,405.98</title></circle><circle cx="214.0" cy="54.0" r="3.4" fill="#dc2626" opacity="1"><title>04/12: 7,297.07</title></circle>
+        <circle cx="214.0" cy="54.0" r="6" fill="#dc2626" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>30/11</span><span>5D Trend (-0.01%)</span><span>04/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">Brent Crude Oil</span></div>
+              <div class="kpi-val">US$ 91.63</div>
+              <div class="kpi-sub neg">▼ -1.41% 1D &nbsp;&bull;&nbsp; Close 2026-12-04</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="8.0" x2="214" y2="8.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,8.0 58.0,17.9 110.0,11.8 162.0,39.0 214.0,54.0 214.0,54" fill="url(#grad_3)"/>
+        <polyline points="6.0,8.0 58.0,17.9 110.0,11.8 162.0,39.0 214.0,54.0" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="8.0" r="2.2" fill="#dc2626" opacity="0.75"><title>30/11: 95.66</title></circle><circle cx="58.0" cy="17.9" r="2.2" fill="#dc2626" opacity="0.75"><title>01/12: 94.79</title></circle><circle cx="110.0" cy="11.8" r="2.2" fill="#dc2626" opacity="0.75"><title>02/12: 95.33</title></circle><circle cx="162.0" cy="39.0" r="2.2" fill="#dc2626" opacity="0.75"><title>03/12: 92.94</title></circle><circle cx="214.0" cy="54.0" r="3.4" fill="#dc2626" opacity="1"><title>04/12: 91.63</title></circle>
+        <circle cx="214.0" cy="54.0" r="6" fill="#dc2626" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>30/11</span><span>5D Trend (-3.99%)</span><span>04/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">Bitcoin</span></div>
+              <div class="kpi-val">US$ 43,831.91</div>
+              <div class="kpi-sub neutral">• -0.00% 1D &nbsp;&bull;&nbsp; Close 2026-12-05</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_4" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="8.0" x2="214" y2="8.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,8.0 58.0,26.7 110.0,49.3 162.0,54.0 214.0,54.0 214.0,54" fill="url(#grad_4)"/>
+        <polyline points="6.0,8.0 58.0,26.7 110.0,49.3 162.0,54.0 214.0,54.0" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="8.0" r="2.2" fill="#dc2626" opacity="0.75"><title>01/12: 58,867.99</title></circle><circle cx="58.0" cy="26.7" r="2.2" fill="#dc2626" opacity="0.75"><title>02/12: 52,760.89</title></circle><circle cx="110.0" cy="49.3" r="2.2" fill="#dc2626" opacity="0.75"><title>03/12: 45,358.29</title></circle><circle cx="162.0" cy="54.0" r="2.2" fill="#dc2626" opacity="0.75"><title>04/12: 43,831.91</title></circle><circle cx="214.0" cy="54.0" r="3.4" fill="#dc2626" opacity="1"><title>05/12: 43,831.91</title></circle>
+        <circle cx="214.0" cy="54.0" r="6" fill="#dc2626" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>01/12</span><span>5D Trend (-26.48%)</span><span>05/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">Selic Target Rate</span></div>
+              <div class="kpi-val">13.75%</div>
+              <div class="kpi-sub neutral">Official BCB &bull; 09/12/2026 (% p.a.)</div>
+              <div class="macro-tag">Banco Central do Brasil (Official SGS)</div>
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">IPCA (12m Accum.)</span></div>
+              <div class="kpi-val">4.63%</div>
+              <div class="kpi-sub neutral">Official BCB &bull; 01/10/2026 (% 12m)</div>
+              <div class="macro-tag">Banco Central do Brasil (Official SGS)</div>
+            </div>
+            
+  </div>
+
+  <div class="brief-grid">
+    <div class="panel">
+      <h2>Executive Market Takeaway (Verified Data Only)</h2>
+      <p style="margin:0; font-size:14px;">Brazilian financial assets closed the week under heavy domestic pressure, with the USD/BRL advancing 0.79% on the day and 2.62% over five days to finish at R$ 5.70, while the Ibovespa dropped 0.25% to 170,284.48 points, logging a 5-day retreat of 3.56%. Local markets were roiled by investor skepticism over structural fiscal reform progress, which drove domestic yield curves sharply higher despite an anchored Selic target rate at 13.75% and 12-month IPCA at 4.63%. In the United States, the S&amp;P 500 tumbled 1.47% to 7,297.07 points as an unexpected contraction in nonfarm payrolls collided with a tech-led sell-off centered on corporate governance and accounting concerns at Nvidia. Concurrently, Brent crude fell 1.41% to US$ 91.63, wrapping a weekly drop of 3.99%, while Bitcoin traded flat on the session at US$ 43,831.91 after enduring a sharp 26.48% 5-day rout.</p>
+    </div>
+    <div class="panel pricing-panel">
+      <h2>Pricing &amp; Cost Lens</h2>
+      <p style="margin:0; font-size:14px;">The climb in USD/BRL back to R$ 5.70 compounds import costs for Brazilian manufacturers and retail supply chains, dampening the margin relief typically provided by declining Brent crude prices at US$ 91.63. Elevated local real interest rates alongside a 13.75% Selic continue to constrain working capital financing and depress consumer discretionary purchasing power. Consequently, domestic businesses face a tighter squeeze between rising currency-driven cost pressures and limited flexibility to pass on price increases under headline IPCA inflation of 4.63%.</p>
+    </div>
+  </div>
+
+  <div class="section-title">Top High-Impact Stories (15)</div>
+  
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html" target="_blank" rel="noopener"><img class="story-thumb" src="https://image.cnbcfm.com/api/v1/image/108149299-1747916799052-gettyimages-2212776125-jr_18412_7rmp1ycq.jpeg?v=1796327689&amp;w=1920&amp;h=1080" alt="CNBC Economy" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>CNBC Economy</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">CNBC Economy</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 5/5</span>
+            </div>
+            <a class="story-title" href="https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html" target="_blank" rel="noopener">Jobs market hits the brakes with &#x27;shocking&#x27; 6,000 drop in November, clouding the picture for the Fed</a>
+            <p class="story-why">An unexpected decline of 6,000 jobs in November US payrolls represents an abrupt deceleration in labor market momentum. This surprise contraction clouds the Federal Reserve&#x27;s monetary path, stoking stagflation concerns as employment weakens while underlying price stickiness remains. Financial markets must now reprice interest rate expectations against an abruptly cooling US macroeconomic backdrop.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html" target="_blank" rel="noopener">Read full article on CNBC Economy &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://valor.globo.com/financas/ao-vivo/2023/06/16/dolar-avanca-e-ibovespa-recua-em-dia-de-correcao-siga-os-mercados.ghtml" target="_blank" rel="noopener"><img class="story-thumb" src="https://s2-valor.glbimg.com/lop3zJkWBr9wDfKZfONAFGsvgG8=/i.s3.glbimg.com/v1/AUTH_63b422c2caee4269b8b34177e8876b93/internal_photos/bs/2023/L/x/5qgkR3SGyLD4R9hDReiA/gettyimages-1456006832.jpg" alt="Valor Finanças" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>Valor Finanças</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">FX &amp; Commodities</span>
+              <span class="pill-src">Valor Finanças</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 5/5</span>
+            </div>
+            <a class="story-title" href="https://valor.globo.com/financas/ao-vivo/2023/06/16/dolar-avanca-e-ibovespa-recua-em-dia-de-correcao-siga-os-mercados.ghtml" target="_blank" rel="noopener">Dólar fecha acima de R$ 5,70 e Ibovespa recua com payroll e pacote fiscal</a>
+            <p class="story-why">The Brazilian real&#x27;s depreciation past R$ 5.70 alongside Ibovespa declines highlights mounting domestic vulnerability to fiscal impasse and global crosscurrents. Domestic market participants aggressively priced in fiscal risk as the government resisted structural spending cuts, overriding the global dollar weakness triggered by soft US payrolls. This exchange-rate deterioration reinforces imported inflation risks, validating the Central Bank&#x27;s restrictive monetary stance.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://valor.globo.com/financas/ao-vivo/2023/06/16/dolar-avanca-e-ibovespa-recua-em-dia-de-correcao-siga-os-mercados.ghtml" target="_blank" rel="noopener">Read full article on Valor Finanças &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://valor.globo.com/financas/noticia/2026/12/04/juros-futuros-tem-forte-alta-com-estresse-sobre-fiscal-apesar-de-payroll-fraco.ghtml" target="_blank" rel="noopener"><img class="story-thumb" src="https://s2-valor.glbimg.com/HifzaLM1yYeDxFX3pleVJ4Fx9IM=/i.s3.glbimg.com/v1/AUTH_63b422c2caee4269b8b34177e8876b93/internal_photos/bs/2024/E/i/5BzML1RTKcKIi5LVDVpw/calculator-820330-1920.jpeg" alt="Valor Finanças" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>Valor Finanças</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">Valor Finanças</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 5/5</span>
+            </div>
+            <a class="story-title" href="https://valor.globo.com/financas/noticia/2026/12/04/juros-futuros-tem-forte-alta-com-estresse-sobre-fiscal-apesar-de-payroll-fraco.ghtml" target="_blank" rel="noopener">Juros futuros têm forte alta com estresse sobre fiscal, apesar de ‘payroll’ fraco</a>
+            <p class="story-why">Brazilian future interest rate contracts surged sharply as investor disappointment with fiscal containment proposals overwhelmed a weak US labor print. The steepening yield curve reflects elevated fiscal term premiums and apprehension that high borrowing costs will choke economic growth. Market participants are enforcing a harsh discount until the executive branch presents enforceable spending reforms.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://valor.globo.com/financas/noticia/2026/12/04/juros-futuros-tem-forte-alta-com-estresse-sobre-fiscal-apesar-de-payroll-fraco.ghtml" target="_blank" rel="noopener">Read full article on Valor Finanças &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://braziljournal.com/absolute-o-mercado-nao-vai-dar-credito-apenas-a-um-nome" target="_blank" rel="noopener"><img class="story-thumb" src="https://codex-braziljournal.codexcdn.net/assets/asjMGcyIRZwjMH847.jpg" alt="Brazil Journal" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>Brazil Journal</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">Brazil Journal</span>
+              <span class="pill-sent neutral">Neutral</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://braziljournal.com/absolute-o-mercado-nao-vai-dar-credito-apenas-a-um-nome" target="_blank" rel="noopener">Absolute: “O mercado não vai dar crédito apenas a um nome”</a>
+            <p class="story-why">Asset manager skepticism regarding Brazil&#x27;s ministerial leadership indicates that market credibility depends on binding fiscal deliverables rather than appointments. Investors remain cautious, demanding concrete structural spending cuts before unwinding elevated sovereign risk premia. Without fiscal anchor validation, downward pressure on Brazilian sovereign debt and assets will persist.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://braziljournal.com/absolute-o-mercado-nao-vai-dar-credito-apenas-a-um-nome" target="_blank" rel="noopener">Read full article on Brazil Journal &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.cnbc.com/2026/12/04/oecd-growth-forecast-ai-sell-off.html" target="_blank" rel="noopener"><img class="story-thumb" src="https://image.cnbcfm.com/api/v1/image/108559384-1795622917249-108559384-1795622825736-gettyimages-2306838308-anotherday43813121_bpoilpto.jpg?v=1796047804&amp;w=1920&amp;h=1080" alt="CNBC Economy" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>CNBC Economy</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Global Markets</span>
+              <span class="pill-src">CNBC Economy</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://www.cnbc.com/2026/12/04/oecd-growth-forecast-ai-sell-off.html" target="_blank" rel="noopener">World economy’s ‘buffers wearing thin’ as OECD warns AI sell-off could hamper global growth</a>
+            <p class="story-why">The OECD&#x27;s cautionary assessment warns that thin global fiscal and financial buffers make the world economy vulnerable to an equity downturn. Rising government debt burdens alongside sticky inflation limit central banks&#x27; ability to stimulate growth during financial turbulence. This macroeconomic backdrop restricts policy maneuverability across both developed and emerging markets.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.cnbc.com/2026/12/04/oecd-growth-forecast-ai-sell-off.html" target="_blank" rel="noopener">Read full article on CNBC Economy &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html" target="_blank" rel="noopener"><img class="story-thumb" src="https://image.cnbcfm.com/api/v1/image/108564272-1796349223298-gettyimages-2298413943-AFP_D2FY7DT.jpeg?v=1796349246&amp;w=1920&amp;h=1080" alt="CNBC Economy" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>CNBC Economy</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">CNBC Economy</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html" target="_blank" rel="noopener">India’s central bank hikes rates by a sharper-than-expected 50 basis points as inflation risks rise</a>
+            <p class="story-why">The Reserve Bank of India&#x27;s surprise 50 bps policy rate hike emphasizes that emerging-market central banks are actively defending against re-accelerating headline inflation. With consumer inflation surpassing 6%, the move signals that global monetary easing cycles are neither uniform nor guaranteed. Elevated borrowing costs in major developing economies will further tighten global financial conditions and pressure emerging-market corporate balance sheets.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html" target="_blank" rel="noopener">Read full article on CNBC Economy &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.cnbc.com/2026/12/04/odds-jensen-huang-departs-nvidia-again-rise-after-testimony.html" target="_blank" rel="noopener"><img class="story-thumb" src="https://image.cnbcfm.com/api/v1/image/108563771-1796317997524-gettyimages-2308100083-kbd27735_baiphn4f.jpeg?v=1796408880&amp;w=1920&amp;h=1080" alt="CNBC Markets" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>CNBC Markets</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Equities &amp; Earnings</span>
+              <span class="pill-src">CNBC Markets</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://www.cnbc.com/2026/12/04/odds-jensen-huang-departs-nvidia-again-rise-after-testimony.html" target="_blank" rel="noopener">Odds that Jensen Huang departs Nvidia again rise after congressional testimony</a>
+            <p class="story-why">Escalating leadership and governance scrutiny facing Nvidia CEO Jensen Huang intensifies instability in the world&#x27;s most critical semiconductor benchmark. Growing legislative friction threatens corporate continuity and raises regulatory overhang for US tech supply chains. Persistent leadership uncertainty risks prolonging volatility across broader global equity benchmarks.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.cnbc.com/2026/12/04/odds-jensen-huang-departs-nvidia-again-rise-after-testimony.html" target="_blank" rel="noopener">Read full article on CNBC Markets &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.cnbc.com/2026/12/01/warren-buffett-dies-at-age-96.html" target="_blank" rel="noopener"><img class="story-thumb" src="https://image.cnbcfm.com/api/v1/image/104864179-20150331-0014-1180.jpg?v=1784647282&amp;w=1920&amp;h=1080" alt="CNBC Markets" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>CNBC Markets</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Equities &amp; Earnings</span>
+              <span class="pill-src">CNBC Markets</span>
+              <span class="pill-sent neutral">Neutral</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://www.cnbc.com/2026/12/01/warren-buffett-dies-at-age-96.html" target="_blank" rel="noopener">Warren Buffett, the billionaire sage of investing, dies at age 96</a>
+            <p class="story-why">The passing of Warren Buffett at age 96 marks the end of an era for global value investing and corporate stewardship. Berkshire Hathaway&#x27;s well-documented succession plan faces an immediate market test regarding capital allocation and its substantial cash pile. The milestone induces structural reflection across institutional equity managers regarding long-term active value investing strategies.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.cnbc.com/2026/12/01/warren-buffett-dies-at-age-96.html" target="_blank" rel="noopener">Read full article on CNBC Markets &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.infomoney.com.br/mercados/sem-precedentes-o-que-sinal-inedito-de-apoio-da-china-indica-para-acoes-do-pais/" target="_blank" rel="noopener"><img class="story-thumb" src="https://www.infomoney.com.br/wp-content/uploads/2026/10/2026-10-28T102925Z_1_LYNXNPEM9R0Z6_RTROPTP_4_CHINA-MARKETS.jpg?fit=300%2C201&amp;amp;quality=70&amp;amp;strip=all" alt="InfoMoney" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>InfoMoney</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Global Markets</span>
+              <span class="pill-src">InfoMoney</span>
+              <span class="pill-sent bullish">Bullish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://www.infomoney.com.br/mercados/sem-precedentes-o-que-sinal-inedito-de-apoio-da-china-indica-para-acoes-do-pais/" target="_blank" rel="noopener">“Sem precedentes”: o que sinal inédito de apoio da China indica para ações do país?</a>
+            <p class="story-why">Unprecedented official Chinese policy support signals a coordinated effort by Beijing to stabilize asset valuations and revive domestic economic activity. However, Morgan Stanley&#x27;s warning of a non-linear recovery reflects enduring structural drag from the property market and subdued domestic consumption. A sustained turnaround in China remains a critical determinant for emerging market fund flows and global commodity pricing.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.infomoney.com.br/mercados/sem-precedentes-o-que-sinal-inedito-de-apoio-da-china-indica-para-acoes-do-pais/" target="_blank" rel="noopener">Read full article on InfoMoney &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.infomoney.com.br/business/global/ataques-contra-navios-e-portos-no-mar-negro-ameacam-a-cadeia-global-de-alimentos/" target="_blank" rel="noopener"><img class="story-thumb" src="https://www.infomoney.com.br/wp-content/uploads/2026/12/Porto-no-Mar-Negro.jpg?fit=300%2C200&amp;amp;quality=70&amp;amp;strip=all" alt="InfoMoney" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>InfoMoney</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">FX &amp; Commodities</span>
+              <span class="pill-src">InfoMoney</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://www.infomoney.com.br/business/global/ataques-contra-navios-e-portos-no-mar-negro-ameacam-a-cadeia-global-de-alimentos/" target="_blank" rel="noopener">Ataques contra navios e portos no Mar Negro ameaçam a cadeia global de alimentos</a>
+            <p class="story-why">Attacks targeting Black Sea commercial ports and grain vessels risk severing shipments of 10 million tons of wheat, threatening global food supply chains. Disruption in vital maritime corridors re-injects upward pressure into agricultural commodity pricing and global shipping insurance rates. Prolonged port closures could reignite imported food inflation for emerging market economies vulnerable to staple grain shortfalls.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.infomoney.com.br/business/global/ataques-contra-navios-e-portos-no-mar-negro-ameacam-a-cadeia-global-de-alimentos/" target="_blank" rel="noopener">Read full article on InfoMoney &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.marketwatch.com/story/nvidias-stock-slides-as-report-says-the-company-may-miss-its-10-q-filing-deadline-2075860f?mod=mw_rss_topstories" target="_blank" rel="noopener"><img class="story-thumb" src="https://images.mktw.net/im-02343593" alt="MarketWatch" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>MarketWatch</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Equities &amp; Earnings</span>
+              <span class="pill-src">MarketWatch</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://www.marketwatch.com/story/nvidias-stock-slides-as-report-says-the-company-may-miss-its-10-q-filing-deadline-2075860f?mod=mw_rss_topstories" target="_blank" rel="noopener">Nvidia’s stock falls further as 10-Q filing is delayed due to ‘material weaknesses’ in its protocols</a>
+            <p class="story-why">Nvidia&#x27;s delayed 10-Q filing citing material internal control weaknesses and executive tone failure delivers a severe blow to corporate credibility. The revelation strikes at the core of the tech rally&#x27;s anchor stock, triggering heightened audit scrutiny across the semiconductor industry. Investor concern over reporting reliability threatens to exacerbate tech sector multiple contraction.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.marketwatch.com/story/nvidias-stock-slides-as-report-says-the-company-may-miss-its-10-q-filing-deadline-2075860f?mod=mw_rss_topstories" target="_blank" rel="noopener">Read full article on MarketWatch &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://valor.globo.com/financas/intraday/post/2026/12/turbulencia-nas-acoes-de-ia-chegou-para-ficar-afirma-jp-morgan-asset.ghtml" target="_blank" rel="noopener"><img class="story-thumb" src="https://s2-valor.glbimg.com/27nbV-H57Bam9xRJOWK9tsVaM0g=/i.s3.glbimg.com/v1/AUTH_63b422c2caee4269b8b34177e8876b93/internal_photos/bs/2026/j/p/BZspKYRGa3A87YDILNMQ/foto05rel-101-bolsas-f4.avif" alt="Valor Finanças" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>Valor Finanças</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Equities &amp; Earnings</span>
+              <span class="pill-src">Valor Finanças</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://valor.globo.com/financas/intraday/post/2026/12/turbulencia-nas-acoes-de-ia-chegou-para-ficar-afirma-jp-morgan-asset.ghtml" target="_blank" rel="noopener">Turbulência nas ações de IA chegou para ficar, afirma J.P. Morgan Asset</a>
+            <p class="story-why">J.P. Morgan Asset&#x27;s warning that AI stock volatility is structural signals rising risk premiums across the technology complex. As market concentration in mega-cap tech unwinds, valuation resets in global equities are likely to trigger broader portfolio de-risking. This shift pressures tech-heavy global equity indices and exposes high-multiple growth equities to sharp downward adjustments.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://valor.globo.com/financas/intraday/post/2026/12/turbulencia-nas-acoes-de-ia-chegou-para-ficar-afirma-jp-morgan-asset.ghtml" target="_blank" rel="noopener">Read full article on Valor Finanças &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://valor.globo.com/financas/noticia/2026/12/04/liquidao-da-bmp-alcana-157-classes-de-fidcs-com-r-211-bi-diz-credit-guide.ghtml" target="_blank" rel="noopener"><img class="story-thumb" src="https://s2-valor.glbimg.com/3GVO6OdMMW92YRJ1whrNBfmU_Hc=/i.s3.glbimg.com/v1/AUTH_63b422c2caee4269b8b34177e8876b93/internal_photos/bs/2026/k/L/YT1WBXQPepATUQcEt8vQ/economia-1609210412-0.webp" alt="Valor Finanças" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>Valor Finanças</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">Valor Finanças</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://valor.globo.com/financas/noticia/2026/12/04/liquidao-da-bmp-alcana-157-classes-de-fidcs-com-r-211-bi-diz-credit-guide.ghtml" target="_blank" rel="noopener">Liquidação da BMP alcança 157 classes de FIDCs, com patrimônio total de R$ 21,1 bi, diz Credit Guide</a>
+            <p class="story-why">The extrajudicial liquidation of BMP impacting 157 classes of FIDCs representing R$ 21.1 billion highlights acute counterparty and operational risks in Brazil&#x27;s structured credit market. This credit disruption could restrict short-term liquidity for receivables funds and elevate yield spreads for mid-tier corporate issuers. Regulators and asset managers face a confidence test in private credit segments that have expanded aggressively under elevated interest rates.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://valor.globo.com/financas/noticia/2026/12/04/liquidao-da-bmp-alcana-157-classes-de-fidcs-com-r-211-bi-diz-credit-guide.ghtml" target="_blank" rel="noopener">Read full article on Valor Finanças &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://valor.globo.com/financas/noticia/2026/12/04/ibovespa-encerra-perto-da-minima-do-dia-com-resistencia-do-governo-a-ajuste-estrutural.ghtml" target="_blank" rel="noopener"><img class="story-thumb" src="https://s2-valor.glbimg.com/jZ-lQub7SrhXjgtziwmujIb5R0g=/i.s3.glbimg.com/v1/AUTH_63b422c2caee4269b8b34177e8876b93/internal_photos/bs/2026/V/Q/A5mGbKTCKeHFL6bJCGyA/foto03fin-201-crdcs-c6.jpg" alt="Valor Finanças" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>Valor Finanças</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Equities &amp; Earnings</span>
+              <span class="pill-src">Valor Finanças</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://valor.globo.com/financas/noticia/2026/12/04/ibovespa-encerra-perto-da-minima-do-dia-com-resistencia-do-governo-a-ajuste-estrutural.ghtml" target="_blank" rel="noopener">Ibovespa encerra perto da mínima do dia com resistência do governo a ajuste estrutural</a>
+            <p class="story-why">The Ibovespa&#x27;s late-session reversal toward intraday lows reflects investor frustration with government resistance toward structural fiscal consolidation. Early morning optimism stemming from expectations of a more dovish Fed was entirely eclipsed by sovereign fiscal risk premia. Sustained equity weakness underlines that Brazilian risk assets remain hostage to domestic budgetary credibility.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://valor.globo.com/financas/noticia/2026/12/04/ibovespa-encerra-perto-da-minima-do-dia-com-resistencia-do-governo-a-ajuste-estrutural.ghtml" target="_blank" rel="noopener">Read full article on Valor Finanças &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://valor.globo.com/financas/noticia/2026/12/04/nasdaq-despenca-com-liquidacao-de-posicoes-em-nvidia-e-outras-techs.ghtml" target="_blank" rel="noopener"><img class="story-thumb" src="https://s2-valor.glbimg.com/Jpr4zeSe02UR4rEcDgJEs9Y22ps=/i.s3.glbimg.com/v1/AUTH_63b422c2caee4269b8b34177e8876b93/internal_photos/bs/2026/0/O/DafOnkQvi5qdnLhdTQxQ/447366174.jpg" alt="Valor Finanças" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>Valor Finanças</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Equities &amp; Earnings</span>
+              <span class="pill-src">Valor Finanças</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://valor.globo.com/financas/noticia/2026/12/04/nasdaq-despenca-com-liquidacao-de-posicoes-em-nvidia-e-outras-techs.ghtml" target="_blank" rel="noopener">Nasdaq despenca com liquidação de posições em Nvidia e outras ‘techs’</a>
+            <p class="story-why">The Nasdaq&#x27;s sharp decline driven by broad liquidations in semiconductor and mega-cap tech shares indicates widespread institutional derisking. Weakness in market bellwether Nvidia triggered cascading stop-loss selling across global tech portfolios. This contraction in market breadth threatens US equity valuation multiples and dampens global risk appetite heading into year-end.</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://valor.globo.com/financas/noticia/2026/12/04/nasdaq-despenca-com-liquidacao-de-posicoes-em-nvidia-e-outras-techs.ghtml" target="_blank" rel="noopener">Read full article on Valor Finanças &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+  <div class="bottom-grid">
+    <div class="panel">
+      <h2>Secondary Watchlist (Monitor Tier)</h2>
+      <ul class="monitor-list"><li><span class='pill-cat sm'>Inflation &amp; Pricing</span> <a href='https://braziljournal.com/a-brecha-na-anvisa-que-criou-um-mercado-ilegal-de-bilhoes' target='_blank' rel='noopener'>A brecha na Anvisa que criou um mercado ilegal de bilhões</a> <a class='mini-link' href='https://braziljournal.com/a-brecha-na-anvisa-que-criou-um-mercado-ilegal-de-bilhoes' target='_blank' rel='noopener'>[Brazil Journal &#8599;]</a></li>
+<li><span class='pill-cat sm'>Global Markets</span> <a href='https://braziljournal.com/mundo-tem-que-migrar-para-criptografia-pos-quantica-dizem-as-big-techs' target='_blank' rel='noopener'>Mundo tem que migrar para criptografia pós-quântica, dizem as Big Techs</a> <a class='mini-link' href='https://braziljournal.com/mundo-tem-que-migrar-para-criptografia-pos-quantica-dizem-as-big-techs' target='_blank' rel='noopener'>[Brazil Journal &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://braziljournal.com/manifesto-agencias-reguladoras-nao-sao-cabides-de-emprego-politico' target='_blank' rel='noopener'>MANIFESTO. Agências reguladoras não são cabides de emprego político</a> <a class='mini-link' href='https://braziljournal.com/manifesto-agencias-reguladoras-nao-sao-cabides-de-emprego-politico' target='_blank' rel='noopener'>[Brazil Journal &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://www.cnbc.com/2026/12/03/jobs-report-november-2026-expectation.html' target='_blank' rel='noopener'>The big November jobs report will be released Friday. Here&#x27;s what to expect</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/03/jobs-report-november-2026-expectation.html' target='_blank' rel='noopener'>[CNBC Economy &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://www.cnbc.com/2026/12/03/trump-says-he-received-phone-call-from-warsh-ahead-of-fed-meeting.html' target='_blank' rel='noopener'>Trump says he received phone call from Warsh ahead of Fed meeting</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/03/trump-says-he-received-phone-call-from-warsh-ahead-of-fed-meeting.html' target='_blank' rel='noopener'>[CNBC Economy &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://www.cnbc.com/2026/12/02/private-companies-added-76000-jobs-in-november-close-to-expectations.html' target='_blank' rel='noopener'>Private companies added 76,000 jobs in November, close to expectations</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/02/private-companies-added-76000-jobs-in-november-close-to-expectations.html' target='_blank' rel='noopener'>[CNBC Economy &#8599;]</a></li>
+<li><span class='pill-cat sm'>Global Markets</span> <a href='https://www.cnbc.com/2026/12/02/china-north-korea-kim-jong-un-xi-jinping.html' target='_blank' rel='noopener'>North Korea vows to make China ties top foreign policy priority in historic meeting</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/02/china-north-korea-kim-jong-un-xi-jinping.html' target='_blank' rel='noopener'>[CNBC Economy &#8599;]</a></li>
+<li><span class='pill-cat sm'>FX &amp; Commodities</span> <a href='https://www.cnbc.com/2026/12/03/gold-jumps-2percent-as-bitcoin-slides-on-latest-encryption-panic-.html' target='_blank' rel='noopener'>Gold jumps almost 3% as bitcoin slides on latest encryption panic</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/03/gold-jumps-2percent-as-bitcoin-slides-on-latest-encryption-panic-.html' target='_blank' rel='noopener'>[CNBC Markets &#8599;]</a></li>
+<li><span class='pill-cat sm'>Global Markets</span> <a href='https://www.cnbc.com/2026/12/03/bitcoin-vs-ai-inside-the-high-stakes-competition-for-capital.html' target='_blank' rel='noopener'>Bitcoin vs. AI: Inside the high-stakes competition for capital</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/03/bitcoin-vs-ai-inside-the-high-stakes-competition-for-capital.html' target='_blank' rel='noopener'>[CNBC Markets &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://www.infomoney.com.br/onde-investir/morte-de-buffett-projecao-do-pib-guidance-da-vale-vale3-veja-destaques-da-semana/' target='_blank' rel='noopener'>Legado de Buffett, recuo do PIB, projeções da Vale (VALE3): veja destaques da semana</a> <a class='mini-link' href='https://www.infomoney.com.br/onde-investir/morte-de-buffett-projecao-do-pib-guidance-da-vale-vale3-veja-destaques-da-semana/' target='_blank' rel='noopener'>[InfoMoney &#8599;]</a></li>
+<li><span class='pill-cat sm'>Equities &amp; Earnings</span> <a href='https://www.marketwatch.com/story/jensen-huang-said-i-do-not-recall-more-than-100-times-in-house-testimony-and-other-new-takeaways-3fbb2560?mod=mw_rss_topstories' target='_blank' rel='noopener'>Why Nvidia’s CEO says he cut off contact with Alice Huang — and other takeaways from his House testimony</a> <a class='mini-link' href='https://www.marketwatch.com/story/jensen-huang-said-i-do-not-recall-more-than-100-times-in-house-testimony-and-other-new-takeaways-3fbb2560?mod=mw_rss_topstories' target='_blank' rel='noopener'>[MarketWatch &#8599;]</a></li>
+<li><span class='pill-cat sm'>Equities &amp; Earnings</span> <a href='https://www.marketwatch.com/story/heres-what-lies-ahead-for-berkshire-hathaway-after-the-passing-of-warren-buffett-legendary-investor-and-marketwatch-fan-302e0a6f?mod=mw_rss_topstories' target='_blank' rel='noopener'>Here’s what lies ahead for Berkshire Hathaway after the passing of Warren Buffett, legendary investor and MarketWatch fan</a> <a class='mini-link' href='https://www.marketwatch.com/story/heres-what-lies-ahead-for-berkshire-hathaway-after-the-passing-of-warren-buffett-legendary-investor-and-marketwatch-fan-302e0a6f?mod=mw_rss_topstories' target='_blank' rel='noopener'>[MarketWatch &#8599;]</a></li></ul>
+    </div>
+    <div class="panel">
+      <h2>Source Signal-to-Noise Quality</h2>
+      <table>
+        <thead><tr><th>Source</th><th>Triaged</th><th>High</th><th>Noise</th><th>Signal %</th></tr></thead>
+        <tbody><tr><td><strong>Valor Finanças</strong></td><td>8</td><td>6</td><td>1</td><td><strong>75.0%</strong></td></tr><tr><td><strong>CNBC Economy</strong></td><td>8</td><td>3</td><td>1</td><td><strong>37.5%</strong></td></tr><tr><td><strong>CNBC Markets</strong></td><td>8</td><td>2</td><td>4</td><td><strong>25.0%</strong></td></tr><tr><td><strong>InfoMoney</strong></td><td>8</td><td>2</td><td>5</td><td><strong>25.0%</strong></td></tr><tr><td><strong>Brazil Journal</strong></td><td>8</td><td>1</td><td>4</td><td><strong>12.5%</strong></td></tr><tr><td><strong>MarketWatch</strong></td><td>8</td><td>1</td><td>5</td><td><strong>12.5%</strong></td></tr><tr><td><strong>Valor Empresas</strong></td><td>8</td><td>0</td><td>2</td><td><strong>0.0%</strong></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    Deterministic Quant Layer (Yahoo Finance + Banco Central SGS) + 7 Deduplicated RSS Feeds + Structured Gemini AI Triage &bull; Zero AI Math<br>
+    <a href="Market_Intelligence_Log.xlsx" style="color:#2563eb; font-weight:600; text-decoration:none;">Download Persistent Excel Analytics Tracker (.xlsx)</a>
+  </div>
+</div>
+</body>
+</html>
