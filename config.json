@@ -5,31 +5,31 @@
   "max_items_per_feed": 25,
   "max_articles_to_triage": 56,
   "controlled_categories": [
-    "Macro & Rates",
-    "FX & Commodities",
-    "Equities & Earnings",
-    "Inflation & Pricing",
-    "Global Markets"
+    "Macro & Juros",
+    "Câmbio & Commodities",
+    "Ações & Empresas",
+    "Inflação & Fiscal",
+    "Mercados Globais"
   ],
   "yahoo_tickers": [
-    {"symbol": "USDBRL=X", "name": "USD / BRL", "unit": "R$", "category": "FX"},
-    {"symbol": "^BVSP", "name": "Ibovespa", "unit": "pts", "category": "Brazil Equities"},
-    {"symbol": "^GSPC", "name": "S&P 500", "unit": "pts", "category": "US Equities"},
-    {"symbol": "BZ=F", "name": "Brent Crude Oil", "unit": "US$", "category": "Commodities"},
-    {"symbol": "BTC-USD", "name": "Bitcoin", "unit": "US$", "category": "Crypto"}
+    {"symbol": "USDBRL=X", "name": "Dólar (USD/BRL)", "unit": "R$", "category": "Câmbio"},
+    {"symbol": "^BVSP", "name": "Ibovespa", "unit": "pts", "category": "Bolsa Brasil"},
+    {"symbol": "^GSPC", "name": "S&P 500", "unit": "pts", "category": "Bolsa EUA"},
+    {"symbol": "BZ=F", "name": "Petróleo Brent", "unit": "US$", "category": "Commodities"},
+    {"symbol": "BTC-USD", "name": "Bitcoin", "unit": "US$", "category": "Cripto"}
   ],
   "bcb_series": [
-    {"code": 432, "name": "Selic Target Rate", "unit": "% p.a."},
-    {"code": 13522, "name": "IPCA (12m Accum.)", "unit": "% 12m"}
+    {"code": 432, "name": "Taxa Selic (Meta)", "unit": "% a.a."},
+    {"code": 13522, "name": "IPCA (12 meses)", "unit": "% 12m"}
   ],
   "rss_feeds": [
-    {"name": "Brazil Journal", "region": "Brazil", "url": "https://braziljournal.com/feed/"},
-    {"name": "Valor Finanças", "region": "Brazil", "url": "https://pox.globo.com/rss/valor/financas"},
-    {"name": "Valor Empresas", "region": "Brazil", "url": "https://pox.globo.com/rss/valor/empresas"},
-    {"name": "InfoMoney", "region": "Brazil", "url": "https://www.infomoney.com.br/feed/"},
-    {"name": "CNBC Markets", "region": "Global", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"},
-    {"name": "CNBC Economy", "region": "Global", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"},
-    {"name": "MarketWatch", "region": "Global", "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories"}
+    {"name": "Brazil Journal", "region": "Brasil", "url": "https://braziljournal.com/feed/"},
+    {"name": "Valor Finanças", "region": "Brasil", "url": "https://pox.globo.com/rss/valor/financas"},
+    {"name": "Valor Empresas", "region": "Brasil", "url": "https://pox.globo.com/rss/valor/empresas"},
+    {"name": "Bloomberg Línea BR", "region": "Brasil", "url": "https://www.bloomberglinea.com.br/arc/outboundfeeds/rss/?outputType=xml"},
+    {"name": "Money Times", "region": "Brasil", "url": "https://www.moneytimes.com.br/feed/"},
+    {"name": "Exame Invest", "region": "Brasil", "url": "https://exame.com/invest/feed/"},
+    {"name": "InfoMoney", "region": "Brasil", "url": "https://www.infomoney.com.br/feed/"}
   ],
   "clickbait_blocklist": [
     "patrocinado",
@@ -40,6 +40,9 @@
     "horoscopo",
     "bbb ",
     "loteria",
-    "mega-sena"
+    "mega-sena",
+    "shakira",
+    "show no réveillon",
+    "show no reveillon"
   ]
 }
