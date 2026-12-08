@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import smtplib
+import time
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -112,13 +113,13 @@ def detect_session_mode(now: datetime.datetime) -> tuple:
 
 
 # =============================================================================
-# CAMADA 1: DADOS QUANTITATIVOS REAIS (100% DETERMINÍSTICO — ZERO IA NA MATEMÁTICA)
+# CAMADA 1: DADOS QUANTITATIVOS REAIS (1 ANO + MÍN/MÁX 52 SEMANAS — ZERO IA)
 # =============================================================================
-def fetch_awesomeapi_usdbrl(anomaly_thr: float) -> dict | None:
-    url = "https://economia.awesomeapi.com.br/json/daily/USD-BRL/7"
+def fetch_awesomeapi_fx(pair: str, symbol: str, name: str, unit: str, category: str, anomaly_thr: float) -> dict | None:
+    url = f"https://economia.awesomeapi.com.br/json/daily/{pair}/365"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=12) as resp:
             rows = json.loads(resp.read().decode("utf-8"))
         if not rows:
             return None
@@ -139,36 +140,47 @@ def fetch_awesomeapi_usdbrl(anomaly_thr: float) -> dict | None:
         chg_5d = ((last_close - five_d_close) / five_d_close * 100.0) if five_d_close else 0.0
         flag = "OSCILAÇÃO FORTE" if abs(chg_1d) >= anomaly_thr else "Normal"
 
-        series_5d = [{"label": dt.strftime("%d/%m"), "val": round(val, 4)} for dt, val in ordered[-5:]]
+        all_vals = [v for _, v in ordered]
+        low_52w = round(min(all_vals), 2)
+        high_52w = round(max(all_vals), 2)
+        series_1y = [[dt.strftime("%d/%m/%y"), round(val, 4)] for dt, val in ordered]
 
         return {
-            "symbol": "USDBRL=X",
-            "name": "Dólar (USD/BRL)",
-            "unit": "R$",
-            "category": "Câmbio",
+            "symbol": symbol,
+            "name": name,
+            "unit": unit,
+            "category": category,
             "last": round(last_close, 2),
             "chg_1d_pct": round(chg_1d, 2),
             "chg_5d_pct": round(chg_5d, 2),
+            "low_52w": low_52w,
+            "high_52w": high_52w,
             "flag": flag,
             "as_of": last_dt.strftime("%d/%m/%Y"),
-            "series_5d": series_5d,
+            "series_1y": series_1y,
             "status": "OK",
         }
     except Exception as e:
-        print(f"  [WARN] AwesomeAPI USD/BRL falhou ({e}) -> usando Yahoo Finance.")
+        print(f"  [WARN] AwesomeAPI {pair} falhou ({e}) -> usando Yahoo Finance.")
         return None
 
 
-def fetch_yahoo_ticker(symbol: str, name: str, unit: str, category: str, anomaly_thr: float) -> dict:
-    if symbol == "USDBRL=X":
-        aw = fetch_awesomeapi_usdbrl(anomaly_thr)
+def fetch_yahoo_ticker(t_cfg: dict, anomaly_thr: float) -> dict:
+    symbol = t_cfg["symbol"]
+    name = t_cfg["name"]
+    unit = t_cfg["unit"]
+    category = t_cfg["category"]
+    awesome_pair = t_cfg.get("awesome_pair")
+
+    if awesome_pair:
+        aw = fetch_awesomeapi_fx(awesome_pair, symbol, name, unit, category, anomaly_thr)
         if aw is not None:
             return aw
 
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range=15d&interval=1d"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range=1y&interval=1d"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         res = data["chart"]["result"][0]
         meta = res.get("meta", {})
@@ -197,9 +209,12 @@ def fetch_yahoo_ticker(symbol: str, name: str, unit: str, category: str, anomaly
         as_of = datetime.datetime.fromtimestamp(last_ts, BRT_TZ).strftime("%d/%m/%Y")
         flag = "OSCILAÇÃO FORTE" if abs(chg_1d) >= anomaly_thr else "Normal"
 
-        series_5d = [
-            {"label": datetime.datetime.fromtimestamp(ts, BRT_TZ).strftime("%d/%m"), "val": round(val, 2)}
-            for ts, val in pairs[-5:]
+        all_vals = [v for _, v in pairs]
+        low_52w = round(float(meta.get("fiftyTwoWeekLow") or min(all_vals)), 2)
+        high_52w = round(float(meta.get("fiftyTwoWeekHigh") or max(all_vals)), 2)
+        series_1y = [
+            [datetime.datetime.fromtimestamp(ts, BRT_TZ).strftime("%d/%m/%y"), round(val, 2)]
+            for ts, val in pairs
         ]
 
         return {
@@ -210,9 +225,11 @@ def fetch_yahoo_ticker(symbol: str, name: str, unit: str, category: str, anomaly
             "last": round(last_close, 2),
             "chg_1d_pct": round(chg_1d, 2),
             "chg_5d_pct": round(chg_5d, 2),
+            "low_52w": low_52w,
+            "high_52w": high_52w,
             "flag": flag,
             "as_of": as_of,
-            "series_5d": series_5d,
+            "series_1y": series_1y,
             "status": "OK",
         }
     except Exception as e:
@@ -225,35 +242,42 @@ def fetch_yahoo_ticker(symbol: str, name: str, unit: str, category: str, anomaly
             "last": None,
             "chg_1d_pct": 0.0,
             "chg_5d_pct": 0.0,
+            "low_52w": None,
+            "high_52w": None,
             "flag": "Indisponível",
             "as_of": "-",
-            "series_5d": [],
+            "series_1y": [],
             "status": "ERR",
         }
 
 
-def fetch_bcb_series(code: int, name: str, unit: str) -> dict:
-    url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados/ultimos/2?formato=json"
+def fetch_bcb_series(b_cfg: dict) -> dict:
+    code, name, unit = b_cfg["code"], b_cfg["name"], b_cfg["unit"]
+    category = b_cfg.get("category", "Cripto & Macro Brasil")
+    url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados/ultimos/3?formato=json"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
             rows = json.loads(resp.read().decode("utf-8"))
         latest = rows[-1]
         prev = rows[-2] if len(rows) >= 2 else latest
-        val = float(latest["valor"].replace(",", "."))
-        prev_val = float(prev["valor"].replace(",", "."))
+        vals = [float(r["valor"].replace(",", ".")) for r in rows]
+        val = vals[-1]
+        prev_val = vals[-2] if len(vals) >= 2 else val
         diff_pp = round(val - prev_val, 2)
         return {
             "symbol": f"BCB-{code}",
             "name": name,
             "unit": unit,
-            "category": "Macro Brasil (BCB)",
+            "category": category,
             "last": round(val, 2),
             "chg_1d_pct": diff_pp,
             "chg_5d_pct": diff_pp,
+            "low_52w": round(min(vals), 2),
+            "high_52w": round(max(vals), 2),
             "flag": "Mudança de Taxa" if abs(diff_pp) >= 0.25 else "Normal",
             "as_of": latest["data"],
-            "series_5d": [],
+            "series_1y": [],
             "status": "OK",
         }
     except Exception as e:
@@ -262,31 +286,33 @@ def fetch_bcb_series(code: int, name: str, unit: str) -> dict:
             "symbol": f"BCB-{code}",
             "name": name,
             "unit": unit,
-            "category": "Macro Brasil (BCB)",
+            "category": category,
             "last": None,
             "chg_1d_pct": 0.0,
             "chg_5d_pct": 0.0,
+            "low_52w": None,
+            "high_52w": None,
             "flag": "Indisponível",
             "as_of": "-",
-            "series_5d": [],
+            "series_1y": [],
             "status": "ERR",
         }
 
 
 def collect_market_data(cfg: dict) -> list:
-    print("[1/4] Buscando indicadores quantitativos (AwesomeAPI, Yahoo Finance e Banco Central)...")
+    print("[1/4] Buscando cotações (1 ano + mín/máx 52 sem) via AwesomeAPI, Yahoo e BCB...")
     thr = cfg.get("anomaly_threshold_pct", 1.5)
     metrics = []
     for t in cfg["yahoo_tickers"]:
-        m = fetch_yahoo_ticker(t["symbol"], t["name"], t["unit"], t["category"], thr)
+        m = fetch_yahoo_ticker(t, thr)
         metrics.append(m)
         if m["last"] is not None:
-            print(f"      - {m['name']}: {m['last']} ({m['chg_1d_pct']:+.2f}% 1D) [{m['flag']}]")
+            print(f"      - {m['name']:24s}: {m['last']:>9.2f} ({m['chg_1d_pct']:+.2f}% 1D) | 52s: {m['low_52w']} – {m['high_52w']}")
     for b in cfg["bcb_series"]:
-        m = fetch_bcb_series(b["code"], b["name"], b["unit"])
+        m = fetch_bcb_series(b)
         metrics.append(m)
         if m["last"] is not None:
-            print(f"      - {m['name']}: {m['last']}% (ref. {m['as_of']})")
+            print(f"      - {m['name']:24s}: {m['last']:>8.2f}% (ref. {m['as_of']})")
     return metrics
 
 
@@ -477,7 +503,7 @@ def build_triage_prompt_ptbr(articles: list, market_data: list, cfg: dict, mode_
             "id": a["id"],
             "fonte": a["source"],
             "titulo": a["title"],
-            "trecho": a["snippet"][:300],
+            "trecho": a["snippet"][:240],
         }
         for a in articles
     ]
@@ -510,8 +536,15 @@ def discover_latest_gemini_models(api_key: str, preferred: str = "auto") -> list
     if preferred and preferred.lower() != "auto":
         candidates.append(preferred)
 
-    # Modelos comprovadamente rápidos/ativos primeiro
-    priority_known = ["gemini-3-flash-preview", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+    # Modelos comprovadamente rápidos/ativos primeiro (flash-lite e 3-flash evitam timeout/503)
+    priority_known = [
+        "gemini-3-flash-preview",
+        "gemini-3.1-flash-lite",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3.5-flash",
+    ]
 
     list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}&pageSize=100"
     try:
@@ -568,22 +601,33 @@ def try_gemini_provider(prompt: str, cfg: dict) -> tuple[dict | None, str]:
     }).encode("utf-8")
 
     last_err = "sem resposta"
-    for model in cands:
+    for idx_m, model in enumerate(cands):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-        try:
-            print(f"      [Gemini] Tentando {model}...")
-            req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=55) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-            text = raw["candidates"][0]["content"]["parts"][0]["text"]
-            text = re.sub(r"^```json\s*|\s*```$", "", text.strip(), flags=re.IGNORECASE)
-            parsed = json.loads(text)
-            parsed["ai_engine"] = f"Gemini ({model})"
-            print(f"      [OK] Triagem concluída via Gemini ({model})!")
-            return parsed, ""
-        except Exception as e:
-            last_err = str(e)
-            print(f"      [WARN] Gemini '{model}' falhou ({e})")
+        for attempt in range(2):
+            try:
+                if attempt > 0:
+                    print(f"      [Gemini] Re-tentando {model} após pausa (tentativa 2)...")
+                else:
+                    print(f"      [Gemini] Tentando {model}...")
+                req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=65) as resp:
+                    raw = json.loads(resp.read().decode("utf-8"))
+                text = raw["candidates"][0]["content"]["parts"][0]["text"]
+                text = re.sub(r"^```json\s*|\s*```$", "", text.strip(), flags=re.IGNORECASE)
+                parsed = json.loads(text)
+                parsed["ai_engine"] = f"Gemini ({model})"
+                print(f"      [OK] Triagem concluída via Gemini ({model})!")
+                return parsed, ""
+            except Exception as e:
+                last_err = str(e)
+                print(f"      [WARN] Gemini '{model}' falhou ({e})")
+                # Só faz retry no mesmo modelo se for 503/429 transitório na 1ª tentativa
+                if attempt == 0 and any(code in last_err for code in ("503", "429", "timed out")):
+                    time.sleep(3)
+                    continue
+                break
+        if idx_m < len(cands) - 1:
+            time.sleep(1.5)
     return None, f"Gemini indisponível ({last_err[:50]})"
 
 
@@ -711,16 +755,14 @@ def run_multi_provider_triage(articles: list, market_data: list, cfg: dict, mode
     # 2º Provedor (Backup automático no GitHub Actions!): GitHub Models (GPT-4.1-mini / GPT-4o-mini)
     gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
     if gh_token:
-        res, err = try_openai_compatible(
-            "GitHub Models",
-            "https://models.github.ai/inference/chat/completions",
-            gh_token,
-            ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"],
-            prompt,
-        )
-        if res:
-            return res
-        errors.append(err)
+        for ep, mdls in (
+            ("https://models.github.ai/inference/chat/completions", ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"]),
+            ("https://models.inference.ai.azure.com/chat/completions", ["gpt-4o-mini"]),
+        ):
+            res, err = try_openai_compatible("GitHub Models", ep, gh_token, mdls, prompt)
+            if res:
+                return res
+            errors.append(err)
 
     # 3º Provedor (Backup opcional ultrarrápido): Groq Free Tier (Llama 3.3 70B)
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -854,7 +896,7 @@ def render_sparkline_svg(series_5d: list, chg_5d_pct: float, grad_id: str) -> st
     """
 
 
-def build_html_brief(run_record: dict, market_data: list, articles: list, mode_desc: str):
+def build_html_brief(run_record: dict, market_data: list, articles: list, mode_desc: str, cfg: dict):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     os.makedirs(ARCHIVE_DIR, exist_ok=True)
     os.makedirs(DOCS_DIR, exist_ok=True)
@@ -870,32 +912,92 @@ def build_html_brief(run_record: dict, market_data: list, articles: list, mode_d
         elif a["tier"] == "Ruído":
             src_stats[a["source"]]["noise"] += 1
 
-    kpi_html = []
-    for idx_m, m in enumerate(market_data):
-        if m["last"] is None:
-            continue
-        chg = m["chg_1d_pct"]
-        if m["symbol"].startswith("BCB-"):
-            val_str = f"{fmt_br(m['last'], 2)}%"
-            sub_str = f"Oficial BCB &bull; {m['as_of']} ({m['unit']})"
-            chg_cls = "neutral"
-            chart_html = '<div class="macro-tag">Banco Central do Brasil (SGS)</div>'
-        else:
-            val_str = f"{m['unit']} {fmt_br(m['last'], 2)}" if m["unit"] in ("R$", "US$") else f"{fmt_br(m['last'], 0)} pts"
-            arrow = "▲" if chg > 0 else ("▼" if chg < 0 else "•")
-            sub_str = f"{arrow} {chg:+.2f}% 1D &nbsp;&bull;&nbsp; Ref. {m['as_of']}"
-            chg_cls = "pos" if chg > 0 else ("neg" if chg < 0 else "neutral")
-            chart_html = render_sparkline_svg(m.get("series_5d", []), m.get("chg_5d_pct", 0.0), f"grad_{idx_m}")
+    # Agrupar indicadores por categoria na ordem configurada
+    group_order = cfg.get("market_groups_order", ["Câmbio", "Bolsas", "Commodities", "Cripto & Macro Brasil"])
+    grouped = defaultdict(list)
+    for m in market_data:
+        if m["last"] is not None:
+            grouped[m["category"]].append(m)
 
-        anom_badge = '<span class="badge-anom">OSCILAÇÃO FORTE</span>' if m["flag"] == "OSCILAÇÃO FORTE" else ""
-        kpi_html.append(f"""
-            <div class="kpi-card">
-              <div class="kpi-top"><span class="kpi-name">{html.escape(m['name'])}</span>{anom_badge}</div>
-              <div class="kpi-val">{val_str}</div>
-              <div class="kpi-sub {chg_cls}">{sub_str}</div>
-              {chart_html}
+    # Dados serializados em JS para alternância instantânea 1D / 5D / 1M / 6M / 1A estilo Google Finance
+    js_series_map = {}
+    market_sections_html = []
+    card_idx = 0
+
+    for g_name in group_order:
+        items = grouped.get(g_name, [])
+        if not items:
+            continue
+        cards_html = []
+        for m in items:
+            cid = f"asset_{card_idx}"
+            card_idx += 1
+            chg = m["chg_1d_pct"]
+            is_bcb = m["symbol"].startswith("BCB-")
+
+            if is_bcb:
+                val_str = f"{fmt_br(m['last'], 2)}%"
+                sub_str = f"Oficial BCB &bull; {m['as_of']} ({m['unit']})"
+                chg_cls = "neutral"
+                chart_block = '<div class="macro-tag">Banco Central do Brasil (SGS)</div>'
+            else:
+                val_str = f"{m['unit']} {fmt_br(m['last'], 2)}" if m["unit"] in ("R$", "US$") else f"{fmt_br(m['last'], 0)} pts"
+                arrow = "▲" if chg > 0 else ("▼" if chg < 0 else "•")
+                sub_str = f"{arrow} {chg:+.2f}% (1D) &nbsp;&bull;&nbsp; Ref. {m['as_of']}"
+                chg_cls = "pos" if chg > 0 else ("neg" if chg < 0 else "neutral")
+                js_series_map[cid] = {
+                    "unit": m["unit"],
+                    "as_of": m["as_of"],
+                    "chg_1d": m["chg_1d_pct"],
+                    "series": m.get("series_1y", []),
+                }
+                chart_block = (
+                    f'<div class="spark-wrap" data-cid="{cid}">'
+                    f'  <div class="spark-hover" id="hov_{cid}">&nbsp;</div>'
+                    f'  <svg class="spark-svg" id="svg_{cid}" viewBox="0 0 220 62" preserveAspectRatio="none"></svg>'
+                    f'  <div class="spark-axis" id="ax_{cid}"><span></span><span></span><span></span></div>'
+                    f'</div>'
+                )
+
+            # Barra de Mínimo e Máximo das últimas 52 semanas
+            w52_html = ""
+            low52, high52 = m.get("low_52w"), m.get("high_52w")
+            if low52 is not None and high52 is not None and high52 >= low52:
+                pct_pos = ((m["last"] - low52) / (high52 - low52) * 100.0) if high52 > low52 else 50.0
+                pct_pos = max(0.0, min(100.0, pct_pos))
+                dec = 0 if m["unit"] == "pts" else 2
+                pfx = f"{m['unit']} " if m["unit"] in ("R$", "US$") else ""
+                sfx = "%" if is_bcb else ""
+                w52_html = (
+                    f'<div class="range-52w">'
+                    f'  <div class="range-52w-labels">'
+                    f'    <span>Mín 52s: <strong>{pfx}{fmt_br(low52, dec)}{sfx}</strong></span>'
+                    f'    <span>Máx 52s: <strong>{pfx}{fmt_br(high52, dec)}{sfx}</strong></span>'
+                    f'  </div>'
+                    f'  <div class="range-track"><div class="range-fill" style="width:{pct_pos:.1f}%"></div>'
+                    f'  <div class="range-dot" style="left:{pct_pos:.1f}%"></div></div>'
+                    f'</div>'
+                )
+
+            anom_badge = '<span class="badge-anom">OSCILAÇÃO FORTE</span>' if m["flag"] == "OSCILAÇÃO FORTE" else ""
+            cards_html.append(f"""
+                <div class="kpi-card">
+                  <div class="kpi-top"><span class="kpi-name">{html.escape(m['name'])}</span>{anom_badge}</div>
+                  <div class="kpi-val">{val_str}</div>
+                  <div class="kpi-sub {chg_cls}" id="sub_{cid}">{sub_str}</div>
+                  {chart_block}
+                  {w52_html}
+                </div>
+            """)
+
+        market_sections_html.append(f"""
+            <div class="mkt-group">
+              <div class="mkt-group-title">{html.escape(g_name)}</div>
+              <div class="kpi-grid">{''.join(cards_html)}</div>
             </div>
         """)
+
+    js_data_blob = json.dumps(js_series_map, ensure_ascii=False)
 
     sent_map = {"Positivo": "positivo", "Negativo": "negativo", "Neutro": "neutro"}
 
@@ -978,18 +1080,34 @@ def build_html_brief(run_record: dict, market_data: list, articles: list, mode_d
   .funnel-chip {{ background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 6px; }}
   .funnel-chip strong {{ color: #7dd3fc; }}
 
-  .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; margin: 18px 0; }}
+  .period-bar {{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 18px 0 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; }}
+  .period-label {{ font-size: 12.5px; font-weight: 700; color: var(--navy); }}
+  .period-btns {{ display: flex; gap: 6px; }}
+  .p-btn {{ border: 1px solid var(--border); background: #f8fafc; color: #334155; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; cursor: pointer; transition: all 0.15s; }}
+  .p-btn:hover {{ background: #e2e8f0; }}
+  .p-btn.active {{ background: var(--navy); color: #fff; border-color: var(--navy); }}
+
+  .mkt-group {{ margin: 14px 0 18px; }}
+  .mkt-group-title {{ font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--blue); margin: 0 0 8px 2px; }}
+  .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }}
   .kpi-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(15,37,64,0.05); display: flex; flex-direction: column; }}
   .kpi-top {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; }}
   .kpi-name {{ font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; }}
-  .kpi-val {{ font-size: 22px; font-weight: 700; color: var(--navy); margin: 4px 0 2px; }}
-  .kpi-sub {{ font-size: 11.5px; font-weight: 600; margin-bottom: 6px; }}
+  .kpi-val {{ font-size: 21px; font-weight: 700; color: var(--navy); margin: 4px 0 2px; }}
+  .kpi-sub {{ font-size: 11.5px; font-weight: 600; margin-bottom: 4px; }}
   .pos {{ color: var(--green); }} .neg {{ color: var(--red); }} .neutral {{ color: var(--muted); }}
   .badge-anom {{ background: var(--red-bg); color: var(--red); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }}
-  .spark-wrap {{ margin-top: auto; padding-top: 4px; }}
-  .spark-svg {{ width: 100%; height: 58px; display: block; overflow: visible; }}
+  .spark-wrap {{ margin-top: 2px; position: relative; }}
+  .spark-hover {{ font-size: 10.5px; font-weight: 700; color: var(--navy); min-height: 15px; text-align: right; }}
+  .spark-svg {{ width: 100%; height: 60px; display: block; overflow: visible; cursor: crosshair; }}
   .spark-axis {{ display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: 600; }}
-  .macro-tag {{ margin-top: auto; padding: 8px 10px; background: #f8fafc; border-radius: 8px; font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; }}
+  .macro-tag {{ margin: 8px 0; padding: 8px 10px; background: #f8fafc; border-radius: 8px; font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; }}
+  .range-52w {{ margin-top: auto; padding-top: 9px; border-top: 1px solid #f1f5f9; }}
+  .range-52w-labels {{ display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 5px; }}
+  .range-52w-labels strong {{ color: #334155; }}
+  .range-track {{ position: relative; height: 5px; background: #e2e8f0; border-radius: 999px; }}
+  .range-fill {{ position: absolute; left: 0; top: 0; bottom: 0; background: #93c5fd; border-radius: 999px; }}
+  .range-dot {{ position: absolute; top: 50%; width: 9px; height: 9px; background: var(--navy); border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 1px var(--navy); }}
 
   .brief-grid {{ display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-bottom: 22px; }}
   @media (max-width: 780px) {{ .brief-grid {{ grid-template-columns: 1fr; }} }}
@@ -1056,9 +1174,18 @@ def build_html_brief(run_record: dict, market_data: list, articles: list, mode_d
     </div>
   </div>
 
-  <div class="kpi-grid">
-    {''.join(kpi_html)}
+  <div class="period-bar">
+    <span class="period-label">Indicadores de Mercado &mdash; Período de Análise:</span>
+    <div class="period-btns">
+      <button class="p-btn active" data-range="1D">1D (Dia)</button>
+      <button class="p-btn" data-range="5D">5D</button>
+      <button class="p-btn" data-range="1M">1M</button>
+      <button class="p-btn" data-range="6M">6M</button>
+      <button class="p-btn" data-range="1A">1A</button>
+    </div>
   </div>
+
+  {''.join(market_sections_html)}
 
   <div class="brief-grid">
     <div class="panel">
@@ -1093,6 +1220,111 @@ def build_html_brief(run_record: dict, market_data: list, articles: list, mode_d
     <a href="Market_Intelligence_Log.xlsx" style="color:#2563eb; font-weight:600; text-decoration:none;">Baixar Planilha Analítica Histórica (.xlsx)</a>
   </div>
 </div>
+<script>
+(function() {{
+  const ASSETS = {js_data_blob};
+  const RANGE_N = {{ "1D": 5, "5D": 5, "1M": 22, "6M": 126, "1A": 365 }};
+
+  function fmtVal(v, unit) {{
+    const dec = unit === "pts" ? 0 : 2;
+    const s = Number(v).toLocaleString("pt-BR", {{ minimumFractionDigits: dec, maximumFractionDigits: dec }});
+    return (unit === "R$" || unit === "US$") ? (unit + " " + s) : (s + " pts");
+  }}
+
+  function renderChart(cid, rangeKey) {{
+    const meta = ASSETS[cid];
+    if (!meta || !meta.series || meta.series.length < 2) return;
+    const all = meta.series;
+    const nTake = RANGE_N[rangeKey] || 5;
+    const slice = all.slice(-Math.min(nTake, all.length));
+    const vals = slice.map(p => p[1]);
+    const first = vals[0], last = vals[vals.length - 1];
+    const chg = rangeKey === "1D" ? meta.chg_1d : (first ? ((last - first) / first) * 100 : 0);
+
+    // Atualizar subtítulo de variação
+    const subEl = document.getElementById("sub_" + cid);
+    if (subEl) {{
+      const arrow = chg > 0 ? "▲" : (chg < 0 ? "▼" : "•");
+      const sign = chg >= 0 ? "+" : "";
+      subEl.className = "kpi-sub " + (chg > 0 ? "pos" : (chg < 0 ? "neg" : "neutral"));
+      subEl.innerHTML = arrow + " " + sign + chg.toFixed(2).replace(".", ",") + "% (" + rangeKey + ") &nbsp;&bull;&nbsp; Ref. " + meta.as_of;
+    }}
+
+    const vmin = Math.min(...vals), vmax = Math.max(...vals);
+    const span = (vmax - vmin) > 0 ? (vmax - vmin) : 1;
+    const w = 220, h = 62, padX = 5, padT = 7, padB = 7;
+    const plotW = w - 2 * padX, plotH = h - padT - padB;
+    const isUp = chg >= 0;
+    const stroke = isUp ? "#16a34a" : "#dc2626";
+    const fillTop = isUp ? "#22c55e" : "#ef4444";
+
+    const pts = slice.map((p, i) => {{
+      const x = padX + (i / (slice.length - 1)) * plotW;
+      const y = padT + (1 - (p[1] - vmin) / span) * plotH;
+      return [x, y, p[0], p[1]];
+    }});
+    const lineStr = pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    const areaStr = pts[0][0].toFixed(1) + "," + (h - padB) + " " + lineStr + " " + pts[pts.length - 1][0].toFixed(1) + "," + (h - padB);
+    const baseY = pts[0][1].toFixed(1);
+    const endP = pts[pts.length - 1];
+    const gradId = "g_" + cid + "_" + rangeKey;
+
+    const svg = document.getElementById("svg_" + cid);
+    svg.innerHTML =
+      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + fillTop + '" stop-opacity="0.28"/>' +
+      '<stop offset="100%" stop-color="' + fillTop + '" stop-opacity="0.02"/>' +
+      '</linearGradient></defs>' +
+      '<line x1="' + padX + '" y1="' + baseY + '" x2="' + (w - padX) + '" y2="' + baseY + '" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>' +
+      '<polygon points="' + areaStr + '" fill="url(#' + gradId + ')"/>' +
+      '<polyline points="' + lineStr + '" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + endP[0].toFixed(1) + '" cy="' + endP[1].toFixed(1) + '" r="3.4" fill="' + stroke + '"/>' +
+      '<line id="cl_' + cid + '" x1="0" y1="' + padT + '" x2="0" y2="' + (h - padB) + '" stroke="#0f2540" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>' +
+      '<circle id="cd_' + cid + '" cx="0" cy="0" r="3.8" fill="#0f2540" opacity="0"/>';
+
+    const ax = document.getElementById("ax_" + cid);
+    if (ax) {{
+      const chg5 = first ? ((last - first) / first) * 100 : 0;
+      const lblMid = rangeKey === "1D" ? "Últimos 5D (" + (chg5 >= 0 ? "+" : "") + chg5.toFixed(1).replace(".", ",") + "%)" : ("Período " + rangeKey);
+      ax.innerHTML = "<span>" + slice[0][0] + "</span><span>" + lblMid + "</span><span>" + slice[slice.length - 1][0] + "</span>";
+    }}
+
+    const hov = document.getElementById("hov_" + cid);
+    svg.onmousemove = svg.ontouchmove = function(ev) {{
+      const rect = svg.getBoundingClientRect();
+      const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      const rel = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const idx = Math.round(rel * (pts.length - 1));
+      const pt = pts[idx];
+      const cl = document.getElementById("cl_" + cid);
+      const cd = document.getElementById("cd_" + cid);
+      if (cl && cd) {{
+        cl.setAttribute("x1", pt[0].toFixed(1)); cl.setAttribute("x2", pt[0].toFixed(1)); cl.setAttribute("opacity", "0.55");
+        cd.setAttribute("cx", pt[0].toFixed(1)); cd.setAttribute("cy", pt[1].toFixed(1)); cd.setAttribute("opacity", "1");
+      }}
+      if (hov) hov.textContent = pt[2] + ": " + fmtVal(pt[3], meta.unit);
+    }};
+    svg.onmouseleave = svg.ontouchend = function() {{
+      const cl = document.getElementById("cl_" + cid);
+      const cd = document.getElementById("cd_" + cid);
+      if (cl) cl.setAttribute("opacity", "0");
+      if (cd) cd.setAttribute("opacity", "0");
+      if (hov) hov.innerHTML = "&nbsp;";
+    }};
+  }}
+
+  function setGlobalRange(rk) {{
+    document.querySelectorAll(".p-btn").forEach(b => b.classList.toggle("active", b.dataset.range === rk));
+    Object.keys(ASSETS).forEach(cid => renderChart(cid, rk));
+  }}
+
+  document.querySelectorAll(".p-btn").forEach(btn => {{
+    btn.addEventListener("click", () => setGlobalRange(btn.dataset.range));
+  }});
+
+  setGlobalRange("1D");
+}})();
+</script>
 </body>
 </html>
 """
@@ -1212,7 +1444,7 @@ def build_excel_tracker(history: dict, latest_market: list, cfg: dict):
         ws_audit.column_dimensions[get_column_letter(i)].width = w
 
     # TAB 4: 4_Cotacoes_Atuais
-    mkt_headers = ["Símbolo", "Indicador", "Grupo", "Último Valor", "Unidade", "Var. 1D (%)", "Var. 5D (%)", "Alerta", "Data Ref."]
+    mkt_headers = ["Símbolo", "Indicador", "Grupo", "Último Valor", "Unidade", "Var. 1D (%)", "Var. 5D (%)", "Mín. 52 Sem", "Máx. 52 Sem", "Alerta", "Data Ref."]
     for c, h in enumerate(mkt_headers, start=1):
         ws_mkt.cell(1, c, h)
     style_hdr(ws_mkt, 1, 1, len(mkt_headers), bg=DARK_SLATE, height=28)
@@ -1225,16 +1457,18 @@ def build_excel_tracker(history: dict, latest_market: list, cfg: dict):
         ws_mkt.cell(idx, 5, m["unit"])
         ws_mkt.cell(idx, 6, m["chg_1d_pct"] / 100.0).number_format = "+0.00%;-0.00%;0.00%"
         ws_mkt.cell(idx, 7, m["chg_5d_pct"] / 100.0).number_format = "+0.00%;-0.00%;0.00%"
-        ws_mkt.cell(idx, 8, m["flag"])
-        ws_mkt.cell(idx, 9, m["as_of"])
-        for c in range(1, 10):
+        ws_mkt.cell(idx, 8, m.get("low_52w")).number_format = "#,##0.00"
+        ws_mkt.cell(idx, 9, m.get("high_52w")).number_format = "#,##0.00"
+        ws_mkt.cell(idx, 10, m["flag"])
+        ws_mkt.cell(idx, 11, m["as_of"])
+        for c in range(1, 12):
             if c != 2:
                 ws_mkt.cell(idx, c).font = Font(name=FONT_FAMILY, size=10)
             ws_mkt.cell(idx, c).border = thin_border
-            if c in (1, 5, 8, 9):
+            if c in (1, 5, 10, 11):
                 ws_mkt.cell(idx, c).alignment = Alignment(horizontal="center")
 
-    for i, w in enumerate([13, 22, 18, 14, 10, 14, 14, 18, 14], start=1):
+    for i, w in enumerate([13, 24, 22, 14, 10, 13, 13, 14, 14, 18, 14], start=1):
         ws_mkt.column_dimensions[get_column_letter(i)].width = w
 
     # TAB 1: 1_Dashboard_Analitico
@@ -1470,7 +1704,7 @@ def main():
     save_json(HISTORY_PATH, history)
 
     print("[4/4] Gerando Briefing HTML Mobile (PT-BR) & Planilha Excel...")
-    build_html_brief(run_record, market_data, classified_articles, mode_desc)
+    build_html_brief(run_record, market_data, classified_articles, mode_desc, cfg)
     build_excel_tracker(history, market_data, cfg)
     send_optional_email(run_record)
 

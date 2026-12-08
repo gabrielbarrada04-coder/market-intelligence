@@ -3,7 +3,7 @@
   "anomaly_threshold_pct": 1.5,
   "dedup_similarity_threshold": 0.55,
   "max_items_per_feed": 25,
-  "max_articles_to_triage": 56,
+  "max_articles_to_triage": 42,
   "controlled_categories": [
     "Macro & Juros",
     "Câmbio & Commodities",
@@ -11,16 +11,27 @@
     "Inflação & Fiscal",
     "Mercados Globais"
   ],
+  "market_groups_order": [
+    "Câmbio",
+    "Bolsas",
+    "Commodities",
+    "Cripto & Macro Brasil"
+  ],
   "yahoo_tickers": [
-    {"symbol": "USDBRL=X", "name": "Dólar (USD/BRL)", "unit": "R$", "category": "Câmbio"},
-    {"symbol": "^BVSP", "name": "Ibovespa", "unit": "pts", "category": "Bolsa Brasil"},
-    {"symbol": "^GSPC", "name": "S&P 500", "unit": "pts", "category": "Bolsa EUA"},
+    {"symbol": "USDBRL=X", "awesome_pair": "USD-BRL", "name": "Dólar (USD/BRL)", "unit": "R$", "category": "Câmbio"},
+    {"symbol": "EURBRL=X", "awesome_pair": "EUR-BRL", "name": "Euro (EUR/BRL)", "unit": "R$", "category": "Câmbio"},
+    {"symbol": "^BVSP", "name": "Ibovespa", "unit": "pts", "category": "Bolsas"},
+    {"symbol": "^GSPC", "name": "S&P 500", "unit": "pts", "category": "Bolsas"},
+    {"symbol": "^IXIC", "name": "Nasdaq", "unit": "pts", "category": "Bolsas"},
     {"symbol": "BZ=F", "name": "Petróleo Brent", "unit": "US$", "category": "Commodities"},
-    {"symbol": "BTC-USD", "name": "Bitcoin", "unit": "US$", "category": "Cripto"}
+    {"symbol": "GC=F", "name": "Ouro", "unit": "US$", "category": "Commodities"},
+    {"symbol": "SI=F", "name": "Prata", "unit": "US$", "category": "Commodities"},
+    {"symbol": "TIO=F", "name": "Minério de Ferro (62%)", "unit": "US$", "category": "Commodities"},
+    {"symbol": "BTC-USD", "name": "Bitcoin", "unit": "US$", "category": "Cripto & Macro Brasil"}
   ],
   "bcb_series": [
-    {"code": 432, "name": "Taxa Selic (Meta)", "unit": "% a.a."},
-    {"code": 13522, "name": "IPCA (12 meses)", "unit": "% 12m"}
+    {"code": 432, "name": "Taxa Selic (Meta)", "unit": "% a.a.", "category": "Cripto & Macro Brasil"},
+    {"code": 13522, "name": "IPCA (12 meses)", "unit": "% 12m", "category": "Cripto & Macro Brasil"}
   ],
   "rss_feeds": [
     {"name": "Brazil Journal", "region": "Brasil", "url": "https://braziljournal.com/feed/"},
