@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Market Brief">
+<meta name="theme-color" content="#0f2540">
+<title>Market & Macro Intelligence — 2026-12-08</title>
+<style>
+  :root {
+    --navy: #0f2540; --blue: #2563eb; --bg: #f4f6f9; --card: #ffffff;
+    --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+    --green: #15803d; --green-bg: #dcfce7; --red: #b91c1c; --red-bg: #fee2e2;
+    --amber: #b45309; --amber-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .container { max-width: 1080px; margin: 24px auto; padding: 0 20px 48px; }
+  .header { background: linear-gradient(135deg, #0f2540, #1e3a5f); color: #fff; padding: 26px 30px; border-radius: 14px; box-shadow: 0 6px 20px rgba(15,37,64,0.15); }
+  .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .header h1 { margin: 0; font-size: 22px; letter-spacing: -0.3px; }
+  .mode-pill { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.28); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .header-sub { margin: 8px 0 0; font-size: 13px; color: #cbd5e1; }
+  .funnel-bar { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.15); font-size: 12.5px; color: #e2e8f0; }
+  .funnel-chip { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 6px; }
+  .funnel-chip strong { color: #7dd3fc; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; margin: 18px 0; }
+  .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(15,37,64,0.05); display: flex; flex-direction: column; }
+  .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .kpi-name { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; }
+  .kpi-val { font-size: 22px; font-weight: 700; color: var(--navy); margin: 4px 0 2px; }
+  .kpi-sub { font-size: 11.5px; font-weight: 600; margin-bottom: 6px; }
+  .pos { color: var(--green); } .neg { color: var(--red); } .neutral { color: var(--muted); }
+  .badge-anom { background: var(--red-bg); color: var(--red); font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+  .spark-wrap { margin-top: auto; padding-top: 4px; }
+  .spark-svg { width: 100%; height: 58px; display: block; overflow: visible; }
+  .spark-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .macro-tag { margin-top: auto; padding: 8px 10px; background: #f8fafc; border-radius: 8px; font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; }
+
+  .brief-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-bottom: 22px; }
+  @media (max-width: 780px) { .brief-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .panel h2 { margin: 0 0 10px; font-size: 15px; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; }
+  .pricing-panel { background: #f0fdf4; border-color: #bbf7d0; }
+  .pricing-panel h2 { color: #166534; }
+
+  .section-title { font-size: 16px; font-weight: 700; color: var(--navy); margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .story-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--navy); border-radius: 12px; padding: 14px; margin-bottom: 14px; display: flex; gap: 16px; align-items: stretch; box-shadow: 0 2px 6px rgba(15,37,64,0.04); }
+  .story-thumb-link { flex: 0 0 210px; display: block; border-radius: 8px; overflow: hidden; background: #0f2540; text-decoration: none; }
+  .story-thumb { width: 100%; height: 100%; min-height: 132px; max-height: 165px; object-fit: cover; display: block; }
+  .thumb-fallback { width: 100%; height: 100%; min-height: 132px; background: linear-gradient(135deg, #0f2540, #2563eb); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; }
+  .story-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  @media (max-width: 680px) {
+    .story-card { flex-direction: column; padding: 12px; gap: 12px; }
+    .story-thumb-link { flex: none; width: 100%; }
+    .story-thumb, .thumb-fallback { height: 180px; max-height: 180px; }
+  }
+  .story-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; font-size: 11px; }
+  .pill-cat { background: #eff6ff; color: #1d4ed8; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill-cat.sm { font-size: 10.5px; padding: 1px 6px; }
+  .pill-src { background: #f1f5f9; color: #475569; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .pill-score { margin-left: auto; background: #0f2540; color: #fff; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill-sent { font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill-sent.bullish { background: var(--green-bg); color: var(--green); }
+  .pill-sent.bearish { background: var(--red-bg); color: var(--red); }
+  .pill-sent.neutral { background: #f1f5f9; color: #475569; }
+  .story-title { display: block; font-size: 16px; font-weight: 700; color: var(--navy); text-decoration: none; margin-bottom: 6px; }
+  .story-title:hover { color: var(--blue); text-decoration: underline; }
+  .story-why { margin: 0 0 12px; font-size: 14px; color: #334155; }
+  .story-actions { display: flex; align-items: center; justify-content: flex-start; }
+  .read-btn { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px; text-decoration: none; transition: background 0.15s; }
+  .read-btn:hover { background: #dbeafe; }
+  .mini-link { color: var(--blue); font-size: 11.5px; font-weight: 600; text-decoration: none; margin-left: 4px; }
+  .mini-link:hover { text-decoration: underline; }
+
+  .bottom-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 22px; }
+  @media (max-width: 780px) { .bottom-grid { grid-template-columns: 1fr; } }
+  ul.monitor-list { margin: 0; padding-left: 18px; font-size: 13px; }
+  ul.monitor-list li { margin-bottom: 8px; }
+  ul.monitor-list a { color: var(--navy); text-decoration: none; font-weight: 600; }
+  ul.monitor-list a:hover { text-decoration: underline; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 11px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .footer { text-align: center; margin-top: 28px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <h1>Daily Market &amp; Macro Intelligence</h1>
+      <span class="mode-pill">Morning Pre-Market Brief &bull; 2026-12-08 08:26 BRT</span>
+    </div>
+    <p class="header-sub">Pre-open brief: prior close + overnight global markets before B3/NYSE open &nbsp;|&nbsp; Engine: <strong>Offline Fallback (Add GEMINI_API_KEY in .env)</strong></p>
+    <div class="funnel-bar">
+      <div class="funnel-chip">Raw Headlines: <strong>135</strong></div>
+      <div class="funnel-chip">After Dedup &amp; Filter: <strong>56</strong></div>
+      <div class="funnel-chip">High-Impact Signals: <strong>7</strong></div>
+      <div class="funnel-chip">Noise Reduction: <strong>94.8%</strong></div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">USD / BRL</span></div>
+              <div class="kpi-val">R$ 5.66</div>
+              <div class="kpi-sub neutral">• -0.00% 1D &nbsp;&bull;&nbsp; Close 2026-12-08</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_0" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#22c55e" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="54.0" x2="214" y2="54.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,54.0 58.0,24.7 110.0,8.0 162.0,24.7 214.0,24.7 214.0,54" fill="url(#grad_0)"/>
+        <polyline points="6.0,54.0 58.0,24.7 110.0,8.0 162.0,24.7 214.0,24.7" fill="none" stroke="#16a34a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="54.0" r="2.2" fill="#16a34a" opacity="0.75"><title>02/12: 5.59</title></circle><circle cx="58.0" cy="24.7" r="2.2" fill="#16a34a" opacity="0.75"><title>03/12: 5.66</title></circle><circle cx="110.0" cy="8.0" r="2.2" fill="#16a34a" opacity="0.75"><title>06/12: 5.70</title></circle><circle cx="162.0" cy="24.7" r="2.2" fill="#16a34a" opacity="0.75"><title>07/12: 5.66</title></circle><circle cx="214.0" cy="24.7" r="3.4" fill="#16a34a" opacity="1"><title>08/12: 5.66</title></circle>
+        <circle cx="214.0" cy="24.7" r="6" fill="#16a34a" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>02/12</span><span>5D Trend (+1.29%)</span><span>08/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">Ibovespa</span></div>
+              <div class="kpi-val">168,867</div>
+              <div class="kpi-sub neg">▼ -0.83% 1D &nbsp;&bull;&nbsp; Close 2026-12-07</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="8.0" x2="214" y2="8.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,8.0 58.0,24.0 110.0,39.3 162.0,42.7 214.0,54.0 214.0,54" fill="url(#grad_1)"/>
+        <polyline points="6.0,8.0 58.0,24.0 110.0,39.3 162.0,42.7 214.0,54.0" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="8.0" r="2.2" fill="#dc2626" opacity="0.75"><title>01/12: 174,631.00</title></circle><circle cx="58.0" cy="24.0" r="2.2" fill="#dc2626" opacity="0.75"><title>02/12: 172,625.00</title></circle><circle cx="110.0" cy="39.3" r="2.2" fill="#dc2626" opacity="0.75"><title>03/12: 170,703.00</title></circle><circle cx="162.0" cy="42.7" r="2.2" fill="#dc2626" opacity="0.75"><title>04/12: 170,285.00</title></circle><circle cx="214.0" cy="54.0" r="3.4" fill="#dc2626" opacity="1"><title>07/12: 168,866.78</title></circle>
+        <circle cx="214.0" cy="54.0" r="6" fill="#dc2626" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>01/12</span><span>5D Trend (-5.32%)</span><span>07/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">S&amp;P 500</span></div>
+              <div class="kpi-val">7,223</div>
+              <div class="kpi-sub neg">▼ -1.02% 1D &nbsp;&bull;&nbsp; Close 2026-12-07</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="8.4" x2="214" y2="8.4" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,8.4 58.0,9.2 110.0,8.0 162.0,35.3 214.0,54.0 214.0,54" fill="url(#grad_2)"/>
+        <polyline points="6.0,8.4 58.0,9.2 110.0,8.0 162.0,35.3 214.0,54.0" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="8.4" r="2.2" fill="#dc2626" opacity="0.75"><title>01/12: 7,404.20</title></circle><circle cx="58.0" cy="9.2" r="2.2" fill="#dc2626" opacity="0.75"><title>02/12: 7,401.26</title></circle><circle cx="110.0" cy="8.0" r="2.2" fill="#dc2626" opacity="0.75"><title>03/12: 7,405.98</title></circle><circle cx="162.0" cy="35.3" r="2.2" fill="#dc2626" opacity="0.75"><title>04/12: 7,297.07</title></circle><circle cx="214.0" cy="54.0" r="3.4" fill="#dc2626" opacity="1"><title>07/12: 7,222.54</title></circle>
+        <circle cx="214.0" cy="54.0" r="6" fill="#dc2626" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>01/12</span><span>5D Trend (-1.66%)</span><span>07/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">Brent Crude Oil</span></div>
+              <div class="kpi-val">US$ 90.51</div>
+              <div class="kpi-sub pos">▲ +0.69% 1D &nbsp;&bull;&nbsp; Close 2026-12-08</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="8.0" x2="214" y2="8.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,8.0 58.0,28.2 110.0,39.3 162.0,54.0 214.0,48.8 214.0,54" fill="url(#grad_3)"/>
+        <polyline points="6.0,8.0 58.0,28.2 110.0,39.3 162.0,54.0 214.0,48.8" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="8.0" r="2.2" fill="#dc2626" opacity="0.75"><title>02/12: 95.33</title></circle><circle cx="58.0" cy="28.2" r="2.2" fill="#dc2626" opacity="0.75"><title>03/12: 92.94</title></circle><circle cx="110.0" cy="39.3" r="2.2" fill="#dc2626" opacity="0.75"><title>04/12: 91.63</title></circle><circle cx="162.0" cy="54.0" r="2.2" fill="#dc2626" opacity="0.75"><title>07/12: 89.89</title></circle><circle cx="214.0" cy="48.8" r="3.4" fill="#dc2626" opacity="1"><title>08/12: 90.51</title></circle>
+        <circle cx="214.0" cy="48.8" r="6" fill="#dc2626" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>02/12</span><span>5D Trend (-4.52%)</span><span>08/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">Bitcoin</span></div>
+              <div class="kpi-val">US$ 47,867.07</div>
+              <div class="kpi-sub neutral">• -0.00% 1D &nbsp;&bull;&nbsp; Close 2026-12-08</div>
+              
+    <div class="spark-wrap">
+      <svg viewBox="0 0 220 62" class="spark-svg" preserveAspectRatio="none" aria-label="5-day price trend">
+        <defs>
+          <linearGradient id="grad_4" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#22c55e" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="6" y1="54.0" x2="214" y2="54.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+        <polygon points="6.0,54 6.0,54.0 58.0,21.8 110.0,12.4 162.0,8.0 214.0,8.0 214.0,54" fill="url(#grad_4)"/>
+        <polyline points="6.0,54.0 58.0,21.8 110.0,12.4 162.0,8.0 214.0,8.0" fill="none" stroke="#16a34a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6.0" cy="54.0" r="2.2" fill="#16a34a" opacity="0.75"><title>04/12: 43,018.34</title></circle><circle cx="58.0" cy="21.8" r="2.2" fill="#16a34a" opacity="0.75"><title>05/12: 46,408.95</title></circle><circle cx="110.0" cy="12.4" r="2.2" fill="#16a34a" opacity="0.75"><title>06/12: 47,403.43</title></circle><circle cx="162.0" cy="8.0" r="2.2" fill="#16a34a" opacity="0.75"><title>07/12: 47,867.07</title></circle><circle cx="214.0" cy="8.0" r="3.4" fill="#16a34a" opacity="1"><title>08/12: 47,867.07</title></circle>
+        <circle cx="214.0" cy="8.0" r="6" fill="#16a34a" opacity="0.18"/>
+      </svg>
+      <div class="spark-axis"><span>04/12</span><span>5D Trend (+5.53%)</span><span>08/12</span></div>
+    </div>
+    
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">Selic Target Rate</span></div>
+              <div class="kpi-val">13.75%</div>
+              <div class="kpi-sub neutral">Official BCB &bull; 09/12/2026 (% p.a.)</div>
+              <div class="macro-tag">Banco Central do Brasil (Official SGS)</div>
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-name">IPCA (12m Accum.)</span></div>
+              <div class="kpi-val">4.63%</div>
+              <div class="kpi-sub neutral">Official BCB &bull; 01/10/2026 (% 12m)</div>
+              <div class="macro-tag">Banco Central do Brasil (Official SGS)</div>
+            </div>
+            
+  </div>
+
+  <div class="brief-grid">
+    <div class="panel">
+      <h2>Executive Market Takeaway (Verified Data Only)</h2>
+      <p style="margin:0; font-size:14px;">Session Mode: Morning Pre-Market Brief. Brazil benchmarks closed with USD/BRL at R$ 5.66 (-0.00% 1D) and Ibovespa at 168,867 pts (-0.83% 1D). Globally, S&amp;P 500 stood at 7,222.54 (-1.02% 1D) while Brent crude traded at US$ 90.51 (+0.69% 1D).</p>
+    </div>
+    <div class="panel pricing-panel">
+      <h2>Pricing &amp; Cost Lens</h2>
+      <p style="margin:0; font-size:14px;">Pricing &amp; Cost Lens: With USD/BRL at R$ 5.66, Brent at US$ 90.51, and Selic at 13.75%, monitor FX pass-through on imported inputs, freight/energy cost pressure, and consumer financing sensitivity.</p>
+    </div>
+  </div>
+
+  <div class="section-title">Top High-Impact Stories (7)</div>
+  
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html" target="_blank" rel="noopener"><img class="story-thumb" src="https://image.cnbcfm.com/api/v1/image/108564272-1796349223298-gettyimages-2298413943-AFP_D2FY7DT.jpeg?v=1796349246&amp;w=1920&amp;h=1080" alt="CNBC Economy" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>CNBC Economy</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Inflation &amp; Pricing</span>
+              <span class="pill-src">CNBC Economy</span>
+              <span class="pill-sent neutral">Neutral</span>
+              <span class="pill-score">Impact 5/5</span>
+            </div>
+            <a class="story-title" href="https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html" target="_blank" rel="noopener">India’s central bank hikes rates by a sharper-than-expected 50 basis points as inflation risks rise</a>
+            <p class="story-why">Matched 3 macro/market signal indicator(s) under Inflation &amp; Pricing (offline fallback mode; add GEMINI_API_KEY in .env for full AI synthesis).</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html" target="_blank" rel="noopener">Read full article on CNBC Economy &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.infomoney.com.br/mercados/alta-da-csll-pode-cortar-ate-r-83-bi-dos-lucros-dos-bancos-em-2027-calcula-goldman/" target="_blank" rel="noopener"><img class="story-thumb" src="https://www.infomoney.com.br/wp-content/uploads/2026/10/daniel-dan-s4McgMfr-IA-unsplash.jpg?fit=300%2C200&amp;amp;quality=70&amp;amp;strip=all" alt="InfoMoney" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>InfoMoney</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">InfoMoney</span>
+              <span class="pill-sent bullish">Bullish</span>
+              <span class="pill-score">Impact 5/5</span>
+            </div>
+            <a class="story-title" href="https://www.infomoney.com.br/mercados/alta-da-csll-pode-cortar-ate-r-83-bi-dos-lucros-dos-bancos-em-2027-calcula-goldman/" target="_blank" rel="noopener">Alta da CSLL pode cortar até R$ 8,3 bi dos lucros dos bancos em 2027, calcula Goldman</a>
+            <p class="story-why">Matched 3 macro/market signal indicator(s) under Macro &amp; Rates (offline fallback mode; add GEMINI_API_KEY in .env for full AI synthesis).</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.infomoney.com.br/mercados/alta-da-csll-pode-cortar-ate-r-83-bi-dos-lucros-dos-bancos-em-2027-calcula-goldman/" target="_blank" rel="noopener">Read full article on InfoMoney &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-08122026/" target="_blank" rel="noopener"><img class="story-thumb" src="https://www.infomoney.com.br/wp-content/uploads/2026/11/Ibovespa-ao-vivo-31.jpeg?fit=300%2C200&amp;amp;quality=70&amp;amp;strip=all" alt="InfoMoney" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>InfoMoney</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">InfoMoney</span>
+              <span class="pill-sent neutral">Neutral</span>
+              <span class="pill-score">Impact 5/5</span>
+            </div>
+            <a class="story-title" href="https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-08122026/" target="_blank" rel="noopener">Ibovespa Hoje Ao Vivo: Confira o que movimenta Bolsa, Dólar e Juros nesta terça</a>
+            <p class="story-why">Matched 3 macro/market signal indicator(s) under Macro &amp; Rates (offline fallback mode; add GEMINI_API_KEY in .env for full AI synthesis).</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-08122026/" target="_blank" rel="noopener">Read full article on InfoMoney &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://valor.globo.com/financas/ao-vivo/2023/06/16/dolar-avanca-e-ibovespa-recua-em-dia-de-correcao-siga-os-mercados.ghtml" target="_blank" rel="noopener"><img class="story-thumb" src="https://s2-valor.glbimg.com/pW3bbjMXQ8bVN3pbCf_4P6yuqFI=/i.s3.glbimg.com/v1/AUTH_63b422c2caee4269b8b34177e8876b93/internal_photos/bs/2019/B/f/IANHA6RAqaL9IAjztLOA/dolar1111.jpg" alt="Valor Finanças" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>Valor Finanças</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">Valor Finanças</span>
+              <span class="pill-sent neutral">Neutral</span>
+              <span class="pill-score">Impact 5/5</span>
+            </div>
+            <a class="story-title" href="https://valor.globo.com/financas/ao-vivo/2023/06/16/dolar-avanca-e-ibovespa-recua-em-dia-de-correcao-siga-os-mercados.ghtml" target="_blank" rel="noopener">Pacote fiscal segue no radar na véspera das decisões do Copom e do Fed</a>
+            <p class="story-why">Matched 3 macro/market signal indicator(s) under Macro &amp; Rates (offline fallback mode; add GEMINI_API_KEY in .env for full AI synthesis).</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://valor.globo.com/financas/ao-vivo/2023/06/16/dolar-avanca-e-ibovespa-recua-em-dia-de-correcao-siga-os-mercados.ghtml" target="_blank" rel="noopener">Read full article on Valor Finanças &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://braziljournal.com/pacote-fiscal-um-tiro-de-festim" target="_blank" rel="noopener"><img class="story-thumb" src="https://codex-braziljournal.codexcdn.net/assets/as5BZAVqAkVbCfJQO.jpeg" alt="Brazil Journal" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>Brazil Journal</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">Brazil Journal</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://braziljournal.com/pacote-fiscal-um-tiro-de-festim" target="_blank" rel="noopener">Pacote fiscal: um tiro de festim</a>
+            <p class="story-why">Matched 2 macro/market signal indicator(s) under Macro &amp; Rates (offline fallback mode; add GEMINI_API_KEY in .env for full AI synthesis).</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://braziljournal.com/pacote-fiscal-um-tiro-de-festim" target="_blank" rel="noopener">Read full article on Brazil Journal &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html" target="_blank" rel="noopener"><img class="story-thumb" src="https://image.cnbcfm.com/api/v1/image/108149299-1747916799052-gettyimages-2212776125-jr_18412_7rmp1ycq.jpeg?v=1796327689&amp;w=1920&amp;h=1080" alt="CNBC Economy" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>CNBC Economy</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">CNBC Economy</span>
+              <span class="pill-sent bearish">Bearish</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html" target="_blank" rel="noopener">Jobs market hits the brakes with &#x27;shocking&#x27; 6,000 drop in November, clouding the picture for the Fed</a>
+            <p class="story-why">Matched 2 macro/market signal indicator(s) under Macro &amp; Rates (offline fallback mode; add GEMINI_API_KEY in .env for full AI synthesis).</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html" target="_blank" rel="noopener">Read full article on CNBC Economy &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="story-card">
+          <a class="story-thumb-link" href="https://www.cnbc.com/2026/12/07/fed-rate-hike-december-2026-outlook.html" target="_blank" rel="noopener"><img class="story-thumb" src="https://image.cnbcfm.com/api/v1/image/108476036-1793212682499-gettyimages-2301906498-AFP_D4QF6QF.jpeg?v=1793212736&amp;w=1920&amp;h=1080" alt="CNBC Markets" loading="lazy" onerror="this.parentElement.innerHTML='<div class=thumb-fallback>CNBC Markets</div>';"></a>
+          <div class="story-body">
+            <div class="story-meta">
+              <span class="pill-cat">Macro &amp; Rates</span>
+              <span class="pill-src">CNBC Markets</span>
+              <span class="pill-sent neutral">Neutral</span>
+              <span class="pill-score">Impact 4/5</span>
+            </div>
+            <a class="story-title" href="https://www.cnbc.com/2026/12/07/fed-rate-hike-december-2026-outlook.html" target="_blank" rel="noopener">The Fed&#x27;s looming interest rate increase is the easy part. What comes next will be harder</a>
+            <p class="story-why">Matched 2 macro/market signal indicator(s) under Macro &amp; Rates (offline fallback mode; add GEMINI_API_KEY in .env for full AI synthesis).</p>
+            <div class="story-actions">
+              <a class="read-btn" href="https://www.cnbc.com/2026/12/07/fed-rate-hike-december-2026-outlook.html" target="_blank" rel="noopener">Read full article on CNBC Markets &#8599;</a>
+            </div>
+          </div>
+        </div>
+        
+
+  <div class="bottom-grid">
+    <div class="panel">
+      <h2>Secondary Watchlist (Monitor Tier)</h2>
+      <ul class="monitor-list"><li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://braziljournal.com/o-psol-quer-seduzir-os-jovens-a-vitima-vai-ser-o-estagiario' target='_blank' rel='noopener'>O PSOL quer seduzir os jovens. A vítima vai ser o estagiário</a> <a class='mini-link' href='https://braziljournal.com/o-psol-quer-seduzir-os-jovens-a-vitima-vai-ser-o-estagiario' target='_blank' rel='noopener'>[Brazil Journal &#8599;]</a></li>
+<li><span class='pill-cat sm'>Inflation &amp; Pricing</span> <a href='https://braziljournal.com/mubadala-eleva-oferta-pela-kepler-weber-em-7' target='_blank' rel='noopener'>Mubadala eleva oferta pela Kepler Weber em 7%</a> <a class='mini-link' href='https://braziljournal.com/mubadala-eleva-oferta-pela-kepler-weber-em-7' target='_blank' rel='noopener'>[Brazil Journal &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://www.cnbc.com/2026/12/08/kevin-warsh-fed-transcripts-debate.html' target='_blank' rel='noopener'>Peterson: Kevin Warsh wants a more open debate behind the Fed&#x27;s closed doors</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/08/kevin-warsh-fed-transcripts-debate.html' target='_blank' rel='noopener'>[CNBC Economy &#8599;]</a></li>
+<li><span class='pill-cat sm'>Inflation &amp; Pricing</span> <a href='https://www.cnbc.com/2026/12/04/oecd-growth-forecast-ai-sell-off.html' target='_blank' rel='noopener'>World economy’s ‘buffers wearing thin’ as OECD warns AI sell-off could hamper global growth</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/04/oecd-growth-forecast-ai-sell-off.html' target='_blank' rel='noopener'>[CNBC Economy &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://www.cnbc.com/2026/12/03/jobs-report-november-2026-expectation.html' target='_blank' rel='noopener'>The big November jobs report will be released Friday. Here&#x27;s what to expect</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/03/jobs-report-november-2026-expectation.html' target='_blank' rel='noopener'>[CNBC Economy &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://www.cnbc.com/2026/12/03/trump-says-he-received-phone-call-from-warsh-ahead-of-fed-meeting.html' target='_blank' rel='noopener'>Trump says he received phone call from Warsh ahead of Fed meeting</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/03/trump-says-he-received-phone-call-from-warsh-ahead-of-fed-meeting.html' target='_blank' rel='noopener'>[CNBC Economy &#8599;]</a></li>
+<li><span class='pill-cat sm'>Inflation &amp; Pricing</span> <a href='https://www.cnbc.com/2026/12/05/baaja-permitting-law-energy-data-centers.html' target='_blank' rel='noopener'>Trump just signed a law to speed up energy projects. What it means for consumers and businesses</a> <a class='mini-link' href='https://www.cnbc.com/2026/12/05/baaja-permitting-law-energy-data-centers.html' target='_blank' rel='noopener'>[CNBC Markets &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://www.infomoney.com.br/politica/eduardo-critica-nikolas-e-aliados-se-tivesse-dignidade-sairiam-do-partido/' target='_blank' rel='noopener'>Eduardo critica Nikolas e aliados: ‘Se tivesse dignidade sairiam do partido’</a> <a class='mini-link' href='https://www.infomoney.com.br/politica/eduardo-critica-nikolas-e-aliados-se-tivesse-dignidade-sairiam-do-partido/' target='_blank' rel='noopener'>[InfoMoney &#8599;]</a></li>
+<li><span class='pill-cat sm'>Inflation &amp; Pricing</span> <a href='https://www.infomoney.com.br/mercados/mills-mils3-passa-a-ser-controlada-pela-francesa-loxam/' target='_blank' rel='noopener'>Mills (MILS3) passa a ser controlada pela francesa Loxam</a> <a class='mini-link' href='https://www.infomoney.com.br/mercados/mills-mils3-passa-a-ser-controlada-pela-francesa-loxam/' target='_blank' rel='noopener'>[InfoMoney &#8599;]</a></li>
+<li><span class='pill-cat sm'>Equities &amp; Earnings</span> <a href='https://www.marketwatch.com/story/how-23-5-stock-trading-is-going-as-nasdaq-and-nyse-arca-launch-overnight-hours-d10ad8aa?mod=mw_rss_topstories' target='_blank' rel='noopener'>How 23/5 stock trading is going as Nasdaq and NYSE Arca launch overnight hours</a> <a class='mini-link' href='https://www.marketwatch.com/story/how-23-5-stock-trading-is-going-as-nasdaq-and-nyse-arca-launch-overnight-hours-d10ad8aa?mod=mw_rss_topstories' target='_blank' rel='noopener'>[MarketWatch &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://valor.globo.com/empresas/noticia/2026/12/08/namibia-almeja-investimentos-do-brasil-mas-alinhados-a-legislacao.ghtml' target='_blank' rel='noopener'>Namíbia almeja investimentos do Brasil, mas ‘alinhados à legislação’</a> <a class='mini-link' href='https://valor.globo.com/empresas/noticia/2026/12/08/namibia-almeja-investimentos-do-brasil-mas-alinhados-a-legislacao.ghtml' target='_blank' rel='noopener'>[Valor Empresas &#8599;]</a></li>
+<li><span class='pill-cat sm'>Macro &amp; Rates</span> <a href='https://valor.globo.com/financas/intraday/post/2026/12/trabuco-limita-frustracao-do-mercado-com-novo-pacote-fiscal.ghtml' target='_blank' rel='noopener'>Trabuco limita frustração do mercado com novo pacote fiscal</a> <a class='mini-link' href='https://valor.globo.com/financas/intraday/post/2026/12/trabuco-limita-frustracao-do-mercado-com-novo-pacote-fiscal.ghtml' target='_blank' rel='noopener'>[Valor Finanças &#8599;]</a></li></ul>
+    </div>
+    <div class="panel">
+      <h2>Source Signal-to-Noise Quality</h2>
+      <table>
+        <thead><tr><th>Source</th><th>Triaged</th><th>High</th><th>Noise</th><th>Signal %</th></tr></thead>
+        <tbody><tr><td><strong>CNBC Economy</strong></td><td>8</td><td>2</td><td>2</td><td><strong>25.0%</strong></td></tr><tr><td><strong>InfoMoney</strong></td><td>8</td><td>2</td><td>4</td><td><strong>25.0%</strong></td></tr><tr><td><strong>Valor Finanças</strong></td><td>8</td><td>1</td><td>3</td><td><strong>12.5%</strong></td></tr><tr><td><strong>Brazil Journal</strong></td><td>8</td><td>1</td><td>5</td><td><strong>12.5%</strong></td></tr><tr><td><strong>CNBC Markets</strong></td><td>8</td><td>1</td><td>6</td><td><strong>12.5%</strong></td></tr><tr><td><strong>MarketWatch</strong></td><td>8</td><td>0</td><td>7</td><td><strong>0.0%</strong></td></tr><tr><td><strong>Valor Empresas</strong></td><td>8</td><td>0</td><td>7</td><td><strong>0.0%</strong></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    Deterministic Quant Layer (Yahoo Finance + Banco Central SGS) + 7 Deduplicated RSS Feeds + Structured Gemini AI Triage &bull; Zero AI Math<br>
+    <a href="Market_Intelligence_Log.xlsx" style="color:#2563eb; font-weight:600; text-decoration:none;">Download Persistent Excel Analytics Tracker (.xlsx)</a>
+  </div>
+</div>
+</body>
+</html>
