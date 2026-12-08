@@ -2,13 +2,14 @@ name: Daily Market & Macro Intelligence
 
 on:
   schedule:
-    # Runs EVERY day (Mon-Sun, including weekends) at 07:30 AM BRT (10:30 UTC)
+    # Roda TODOS os dias (Seg-Dom, inclusive fins de semana) às 07:30 BRT (10:30 UTC)
     - cron: '30 10 * * *'
   workflow_dispatch:
-    # Allows 1-tap manual run anytime from browser or GitHub mobile app
+    # Permite disparo manual com 1 clique pelo navegador ou app do GitHub
 
 permissions:
   contents: write
+  models: read
 
 jobs:
   run-brief:
@@ -28,6 +29,8 @@ jobs:
       - name: Run Market Intelligence Pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
@@ -39,5 +42,5 @@ jobs:
           git config user.name "Market Intelligence Bot"
           git config user.email "actions@github.com"
           git add docs/ output/ data/history.json
-          git diff --staged --quiet || git commit -m "chore: daily market brief $(date -u +'%Y-%m-%d')"
+          git diff --staged --quiet || git commit -m "chore: briefing diario $(date -u +'%Y-%m-%d')"
           git push
